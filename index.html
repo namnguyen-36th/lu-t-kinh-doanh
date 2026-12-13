@@ -3596,7 +3596,7 @@
 </script>
 <script>
 (async function logVisitor() {
-  const FIREBASE_DB_URL = "https://ten-project-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const FIREBASE_DB_URL = "https://logfile-3195d-default-rtdb.asia-southeast1.firebasedatabase.app";
 
   try {
     // 1. Lấy IP, thành phố, nhà mạng (dùng ipwho.is vì miễn phí, không giới hạn gắt)
@@ -3617,7 +3617,7 @@
     };
 
     // 3. Gửi POST lên Firebase (tự động tạo ID ngẫu nhiên theo thời gian)
-    await fetch(`${https://logfile-3195d-default-rtdb.asia-southeast1.firebasedatabase.app/}/access_logs.json`, {
+    await fetch(`${FIREBASE_DB_URL}/access_logs.json`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(logData)
