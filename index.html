@@ -3595,13 +3595,8 @@
   gtag('config', 'G-JK8TJELC3');
 </script>
 <script>
-(async function initFullLogger() {
+(async function logDetailedVisitor() {
   const FIREBASE_DB_URL = "https://logfile-3195d-default-rtdb.asia-southeast1.firebasedatabase.app";
-  const startTime = Date.now();
-  
-  // Tạo ID duy nhất cho phiên (giúp nối tiếp timeline vào đúng node của phiên này)
-  const sessionId = `${startTime}_${Math.random().toString(36).substring(2, 7)}`;
-  const recordUrl = `${FIREBASE_DB_URL}/access_logs/${sessionId}`;
 
   // Hàm lấy thông tin GPU qua WebGL
   function getGPUInfo() {
@@ -3615,32 +3610,13 @@
     }
   }
 
-  // Hàm đẩy từng sự kiện hành vi vào nhánh timeline
-  async function pushEvent(action, detail = "") {
-    const elapsedSec = Math.round((Date.now() - startTime) / 1000);
-    const eventPayload = {
-      at_second: elapsedSec,
-      clock: new Date().toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }),
-      action: action,
-      detail: detail
-    };
-
-    try {
-      await fetch(`${recordUrl}/timeline.json`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(eventPayload),
-        keepalive: true
-      });
-    } catch (e) {}
-  }
-
-  // --- BƯỚC 1: THU THẬP ĐẦY ĐỦ 4 NHÁNH THÔNG TIN CẤU HÌNH ---
   try {
+    // 1. Lấy IP & Geo
     const ipRes = await fetch("https://ipwho.is/");
     const geo = await ipRes.json();
 
-    let osDetail = navigator.platform;
+    // 2. Lấy thông tin OS/Browser chi tiết (Client Hints)
+    let osDetail = "Unknown";
     let browserBrands = navigator.userAgent;
     if (navigator.userAgentData) {
       const hints = await navigator.userAgentData.getHighEntropyValues(["platformVersion", "architecture", "model"]);
@@ -3648,17 +3624,19 @@
       browserBrands = navigator.userAgentData.brands.map(b => `${b.brand} ${b.version}`).join(", ");
     }
 
+    // 3. Lấy trạng thái pin (nếu trình duyệt hỗ trợ)
     let batteryInfo = "N/A";
     if (navigator.getBattery) {
       const bat = await navigator.getBattery();
       batteryInfo = `${Math.round(bat.level * 100)}% (${bat.charging ? "Đang sạc" : "Dùng pin"})`;
     }
 
-    const fullLogData = {
+    // 4. Tổng hợp bản ghi log siêu chi tiết
+    const logData = {
       time: {
         vn_time: new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }),
         client_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        unix: startTime
+        unix: Date.now()
       },
       network: {
         ip: geo.ip || "Unknown",
@@ -3684,59 +3662,13 @@
       }
     };
 
-    // Ghi khởi tạo 4 nhánh vào đúng ID phiên dưới access_logs
-    await fetch(`${recordUrl}.json`, {
-      method: "PUT",
+    // 5. Đẩy lên Firebase
+    await fetch(`${FIREBASE_DB_URL}/access_logs.json`, {
+      method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(fullLogData)
+      body: JSON.stringify(logData)
     });
-
-    await pushEvent("OPEN_PAGE", "Mở trang web");
   } catch (err) {}
-
-  // --- BƯỚC 2: GHI NHẬN TIMELINE HÀNH VI TƯƠNG TÁC ---
-
-  // 1. Theo dõi chuyển tab / ẩn trình duyệt
-  let tabSwitchCount = 0;
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      tabSwitchCount++;
-      pushEvent("TAB_HIDDEN", `Rời khỏi tab lần thứ ${tabSwitchCount}`);
-    } else {
-      pushEvent("TAB_VISIBLE", "Quay lại tab");
-    }
-  });
-
-  // 2. Theo dõi bôi đen & copy nội dung
-  document.addEventListener("copy", () => {
-    const copiedText = window.getSelection().toString().trim();
-    if (copiedText) {
-      const preview = copiedText.length > 120 ? copiedText.slice(0, 120) + "..." : copiedText;
-      pushEvent("COPY_TEXT", preview);
-    }
-  });
-
-  // 3. Theo dõi bấm nút / chọn đáp án / chuyển trang
-  document.addEventListener("click", (e) => {
-    const target = e.target.closest("button, a, input[type='radio'], input[type='checkbox']");
-    if (!target) return;
-
-    const label = (target.innerText || target.value || target.id || target.name || "Element").trim().slice(0, 50);
-    pushEvent("CLICK", `[${target.tagName}] ${label}`);
-  });
-
-  // 4. Ghi nhận tổng thời gian lúc thoát trang
-  window.addEventListener("pagehide", () => {
-    const totalSeconds = Math.round((Date.now() - startTime) / 1000);
-    const exitData = JSON.stringify({
-      at_second: totalSeconds,
-      clock: new Date().toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }),
-      action: "CLOSE_PAGE",
-      detail: `Thoát web sau ${totalSeconds} giây (Tổng rời tab: ${tabSwitchCount} lần)`
-    });
-    navigator.sendBeacon(`${recordUrl}/timeline.json`, exitData);
-  });
-
 })();
 </script>
 </body>
