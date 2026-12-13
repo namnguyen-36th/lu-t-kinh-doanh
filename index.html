@@ -1,0 +1,3590 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UEH LMS - Ôn Thi KTHP Luật Kinh Doanh</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            ueh: {
+              teal: '#005F69',
+              tealDark: '#00454D',
+              tealLight: '#E6F2F3',
+              orange: '#F26F21',
+              orangeHover: '#D95D14',
+              gold: '#FDB913',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Tùy chỉnh thanh cuộn tinh tế */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.55);
+    }
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .timer-urgent {
+      animation: pulseUrgent 1s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Logo & Tên hệ thống UEH -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="confirmReturnHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#005F69] to-[#00454D] flex items-center justify-center text-white font-extrabold text-sm tracking-tight shadow-md border border-[#FDB913]/40 shrink-0">
+          UEH
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base sm:text-lg text-[#005F69] dark:text-teal-400 leading-tight">UEH EXAM PORTAL</span>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F26F21]/10 text-[#F26F21] border border-[#F26F21]/20">
+              KTHP Luật Kinh Doanh
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Đại học Kinh tế TP. Hồ Chí Minh • Hệ thống Luyện thi Trắc nghiệm</p>
+        </div>
+      </div>
+
+      <!-- Thanh trạng thái khi đang làm bài (ẩn ở trang chủ) -->
+      <div id="examHeaderControls" class="hidden items-center gap-2 sm:gap-4">
+        <!-- Badge chế độ -->
+        <span id="modeBadge" class="hidden lg:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold"></span>
+
+        <!-- Đồng hồ đếm ngược 60:00 -->
+        <div id="timerBox" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold text-sm sm:text-base text-[#005F69] dark:text-teal-300">
+          <svg class="w-4 h-4 text-[#F26F21]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="timerDisplay">60:00</span>
+        </div>
+
+        <!-- Nút mở bảng câu hỏi trên Mobile -->
+        <button id="mobileNavToggle" onclick="toggleMobileDrawer(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Danh sách câu hỏi">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+          </svg>
+        </button>
+
+        <!-- Nút Nộp bài / Kết thúc -->
+        <button id="submitHeaderBtn" onclick="handleFinishAttempt()" class="px-3.5 py-2 rounded-xl bg-[#F26F21] hover:bg-[#D95D14] text-white font-semibold text-xs sm:text-sm shadow-sm transition active:scale-95">
+          Nộp bài
+        </button>
+      </div>
+
+      <!-- Nút chuyển đổi Sáng / Tối & Trang chủ -->
+      <div class="flex items-center gap-2">
+        <button id="homeBtnHeader" onclick="confirmReturnHome()" class="hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          Trang chủ
+        </button>
+        <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition" aria-label="Chuyển đổi giao diện Sáng / Tối" title="Chuyển chế độ Sáng / Tối">
+          <!-- Icon Mặt trời (hiện ở Dark Mode) -->
+          <svg id="sunIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Icon Mặt trăng (hiện ở Light Mode) -->
+          <svg id="moonIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- 1. MÀN HÌNH TRANG CHỦ (CHỌN ĐỀ THI) -->
+    <section id="homeView" class="space-y-8">
+      <!-- Hero Banner UEH -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#005F69] via-[#004E57] to-[#003A41] text-white p-6 sm:p-8 shadow-lg">
+        <div class="relative z-10 max-w-3xl space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold text-[#FDB913]">
+            <span>●</span> HỆ THỐNG ÔN TẬP KẾT THÚC HỌC PHẦN • UEH
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Ngân hàng Đề thi Trắc nghiệm <span class="text-[#FDB913]">Luật Kinh Doanh</span>
+          </h1>
+          <p class="text-sm sm:text-base text-teal-100 leading-relaxed">
+            Tổng hợp đầy đủ 4 bộ đề ôn tập KTHP bám sát nội dung tài liệu gốc. Hỗ trợ chế độ <strong>Ôn thi</strong> (xem đáp án & giải thích tức thì), chế độ <strong>Thi thật</strong> (chấm điểm thang 10 chuẩn UEH) và chức năng <strong>Trộn đề vừa làm xong</strong>.
+          </p>
+        </div>
+        <!-- Trang trí hình học -->
+        <div class="absolute -right-10 -bottom-12 w-56 h-56 rounded-full bg-[#F26F21]/20 blur-2xl pointer-events-none"></div>
+        <div class="absolute right-12 -top-10 w-40 h-40 rounded-full bg-[#FDB913]/15 blur-xl pointer-events-none"></div>
+      </div>
+
+      <!-- Hướng dẫn nhanh 2 chế độ -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950 text-[#005F69] dark:text-teal-400 flex items-center justify-center shrink-0 font-bold">
+            01
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Chế độ Ôn thi (Luyện tập)</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Đếm ngược 60 phút. Chọn đáp án nào hiển thị ngay kết quả Đúng/Sai cùng lời giải thích chi tiết bên dưới câu hỏi.
+            </p>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-start gap-3.5 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-950 text-[#F26F21] flex items-center justify-center shrink-0 font-bold">
+            02
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Chế độ Thi thật (Kiểm tra)</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Mô phỏng phòng thi UEH 60 phút. Hoàn thành toàn bộ câu hỏi và bấm Nộp bài để xem điểm số và đáp án chi tiết.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danh sách 4 Đề thi -->
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-1.5 h-6 rounded-full bg-[#F26F21] inline-block"></span>
+            Chọn Đề Thi KTHP
+          </h2>
+          <span class="text-xs text-slate-500 dark:text-slate-400">
+            * Lưu ý: Tài liệu gốc Đề 1 gồm 48 câu, các Đề 2, 3, 4 gồm 50 câu/đề.
+          </span>
+        </div>
+
+        <div id="examCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Cards được render bằng JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MÀN HÌNH PHÒNG THI (WORKSPACE) -->
+    <section id="examView" class="hidden">
+      <!-- Banner thông tin đề & Kết quả tổng quan (hiện sau khi nộp bài) -->
+      <div id="resultSummaryBanner" class="hidden mb-6 rounded-2xl bg-white dark:bg-slate-900 border-2 border-[#005F69] dark:border-teal-600 p-5 sm:p-6 shadow-md">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-950 text-[#005F69] dark:text-teal-300 text-xs font-bold">
+              KẾT QUẢ BÀI LÀM
+            </div>
+            <h2 id="resultExamTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white"></h2>
+            <p id="resultSubText" class="text-sm text-slate-500 dark:text-slate-400"></p>
+          </div>
+
+          <!-- Thống kê điểm số -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 text-center">
+            <div class="p-3 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Điểm hệ 10</div>
+              <div id="scoreTenDisplay" class="text-2xl sm:text-3xl font-extrabold text-[#F26F21] mt-1">0.0</div>
+            </div>
+            <div class="p-3 sm:p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+              <div class="text-xs text-emerald-700 dark:text-emerald-300 font-medium">Số câu đúng</div>
+              <div id="correctCountDisplay" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0/50</div>
+            </div>
+            <div class="p-3 sm:p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800">
+              <div class="text-xs text-rose-700 dark:text-rose-300 font-medium">Số câu sai / trống</div>
+              <div id="wrongCountDisplay" class="text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thanh nút hành động sau khi nộp bài -->
+        <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-3">
+          <button onclick="openShuffleModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#005F69] hover:bg-[#00454D] text-white font-semibold text-sm shadow-sm transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Trộn đề vừa làm xong
+          </button>
+          <button onclick="retryCurrentExamSameOrder()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-sm transition">
+            Làm lại giữ nguyên thứ tự
+          </button>
+          <button onclick="confirmReturnHome()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-sm transition">
+            Chọn đề khác
+          </button>
+        </div>
+      </div>
+
+      <!-- Layout 2 cột: Danh sách câu hỏi bên trái + Bảng điều hướng bên phải -->
+      <div class="flex flex-col lg:flex-row gap-6 items-start">
+        <!-- Cột trái: Thanh lọc + Danh sách câu hỏi -->
+        <div class="w-full lg:flex-1 space-y-4">
+          <!-- Thanh công cụ lọc câu hỏi -->
+          <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 id="activeExamTitle" class="font-bold text-base sm:text-lg text-[#005F69] dark:text-teal-400"></h2>
+              <p id="activeExamSubtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+              <button onclick="setQuestionFilter('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl bg-[#005F69] text-white transition">
+                Tất cả
+              </button>
+              <button onclick="setQuestionFilter('unanswered')" data-filter="unanswered" class="filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                Chưa làm
+              </button>
+              <button onclick="setQuestionFilter('flagged')" data-filter="flagged" class="filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                Đang gắn cờ
+              </button>
+              <button id="filterWrongBtn" onclick="setQuestionFilter('wrong')" data-filter="wrong" class="filter-btn hidden px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                Câu làm sai
+              </button>
+            </div>
+          </div>
+
+          <!-- Container render các câu hỏi -->
+          <div id="questionsContainer" class="space-y-4">
+            <!-- Câu hỏi được render bởi JS -->
+          </div>
+        </div>
+
+        <!-- Cột phải: Bảng điều hướng câu hỏi (Desktop Sticky) -->
+        <aside class="hidden lg:block w-80 shrink-0 sticky top-20">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white">Bảng câu hỏi</h3>
+              <span id="progressTextDesktop" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950 text-[#005F69] dark:text-teal-300">
+                0/50 câu
+              </span>
+            </div>
+
+            <!-- Lưới số câu hỏi -->
+            <div id="paletteGridDesktop" class="grid grid-cols-5 gap-2 max-h-[52vh] overflow-y-auto pr-1">
+              <!-- Ô số câu render bởi JS -->
+            </div>
+
+            <!-- Chú thích màu -->
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 inline-block"></span> Chưa làm
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded bg-[#005F69] inline-block"></span> Đã chọn
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Đúng
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Sai
+              </div>
+              <div class="flex items-center gap-1.5 col-span-2">
+                <span class="w-3 h-3 rounded border-2 border-[#F26F21] inline-block"></span> Có gắn cờ xem lại
+              </div>
+            </div>
+
+            <!-- Nút nộp bài / Trộn đề dưới bảng -->
+            <div class="space-y-2 pt-1">
+              <button id="submitSidebarBtn" onclick="handleFinishAttempt()" class="w-full py-2.5 rounded-xl bg-[#F26F21] hover:bg-[#D95D14] text-white font-bold text-sm shadow-sm transition active:scale-95">
+                Nộp bài & Chấm điểm
+              </button>
+              <button id="shuffleSidebarBtn" onclick="openShuffleModal()" class="hidden w-full py-2.5 rounded-xl bg-[#005F69] hover:bg-[#00454D] text-white font-semibold text-sm shadow-sm transition active:scale-95">
+                ↻ Trộn đề vừa làm xong
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MOBILE DRAWER BẢNG CÂU HỎI ==================== -->
+  <div id="mobileDrawerOverlay" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden lg:hidden" onclick="toggleMobileDrawer(false)">
+    <div class="absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white dark:bg-slate-900 p-4 flex flex-col justify-between shadow-2xl" onclick="event.stopPropagation()">
+      <div class="space-y-4 overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white">Danh sách câu hỏi</h3>
+            <p id="progressTextMobile" class="text-xs text-slate-500 dark:text-slate-400">Đã làm: 0/50</p>
+          </div>
+          <button onclick="toggleMobileDrawer(false)" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            ✕
+          </button>
+        </div>
+        <div id="paletteGridMobile" class="grid grid-cols-5 gap-2"></div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <button id="submitMobileBtn" onclick="toggleMobileDrawer(false); handleFinishAttempt();" class="w-full py-2.5 rounded-xl bg-[#F26F21] text-white font-bold text-sm">
+          Nộp bài & Chấm điểm
+        </button>
+        <button id="shuffleMobileBtn" onclick="toggleMobileDrawer(false); openShuffleModal();" class="hidden w-full py-2.5 rounded-xl bg-[#005F69] text-white font-semibold text-sm">
+          ↻ Trộn đề vừa làm xong
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CHỌN CHẾ ĐỘ LÀM BÀI ==================== -->
+  <div id="modeSelectModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4" onclick="closeModeModal()">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#F26F21]">Thiết lập lượt làm bài</span>
+          <h3 id="modalExamName" class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">Đề 1: Luật Kinh Doanh</h3>
+          <p id="modalExamMeta" class="text-xs text-slate-500 dark:text-slate-400 mt-1">48 câu hỏi • Thời gian: 60 phút</p>
+        </div>
+        <button onclick="closeModeModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <button onclick="startExam('practice')" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-[#005F69] dark:hover:border-teal-500 bg-slate-50/50 dark:bg-slate-800/50 transition group">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-900 dark:text-white group-hover:text-[#005F69] dark:group-hover:text-teal-400">Chế độ Ôn thi (Luyện tập)</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-[#005F69] dark:text-teal-300">Xem đáp án ngay</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+            Đếm ngược 60:00. Chọn đáp án xong sẽ hiển thị ngay kết quả Đúng/Sai và lời giải thích chi tiết từng câu.
+          </p>
+        </button>
+
+        <button onclick="startExam('exam')" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-[#F26F21] bg-slate-50/50 dark:bg-slate-800/50 transition group">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-900 dark:text-white group-hover:text-[#F26F21]">Chế độ Thi thật (Kiểm tra)</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950 text-[#F26F21]">Chuẩn phòng thi</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+            Đếm ngược 60:00. Làm xong toàn bộ câu hỏi và bấm Nộp bài mới chấm điểm và hiển thị đáp án.
+          </p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TRỘN ĐỀ VỪA LÀM XONG ==================== -->
+  <div id="shuffleModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4" onclick="closeShuffleModal()">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#005F69] dark:text-teal-400">Ôn tập chuyên sâu</span>
+          <h3 class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">Trộn đề vừa làm xong</h3>
+          <p id="shuffleModalDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Chỉ xáo trộn ngẫu nhiên các câu hỏi trong bộ đề bạn vừa hoàn thành và reset đồng hồ về 60:00.
+          </p>
+        </div>
+        <button onclick="closeShuffleModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <!-- Tùy chọn trộn đáp án -->
+      <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+        <input id="shuffleOptionsCheckbox" type="checkbox" checked class="w-4 h-4 accent-[#005F69] rounded" />
+        <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">
+          Trộn cả thứ tự các phương án trả lời (A, B, C, D)
+        </span>
+      </label>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button onclick="executeShuffleAttempt('practice')" class="p-3.5 rounded-xl bg-[#005F69] hover:bg-[#00454D] text-white font-bold text-sm shadow-sm transition">
+          Trộn & Ôn thi ngay
+        </button>
+        <button onclick="executeShuffleAttempt('exam')" class="p-3.5 rounded-xl bg-[#F26F21] hover:bg-[#D95D14] text-white font-bold text-sm shadow-sm transition">
+          Trộn & Thi thật
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL XÁC NHẬN TÙY CHỈNH (THAY THẾ CONFIRM/ALERT) ==================== -->
+  <div id="customConfirmModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <h3 id="confirmModalTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">Xác nhận</h3>
+      <p id="confirmModalMessage" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button id="confirmModalCancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">
+          Hủy
+        </button>
+        <button id="confirmModalOkBtn" class="px-4 py-2 rounded-xl bg-[#F26F21] hover:bg-[#D95D14] text-white font-semibold text-sm shadow-sm transition">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 px-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <p>© 2026 UEH Study Hub • Cổng Ôn thi Kết thúc học phần môn <strong class="text-[#005F69] dark:text-teal-400">Luật Kinh Doanh</strong>.</p>
+      <p>Ghi chú dữ liệu: Đề 1 gồm 48 câu, Đề 2, Đề 3, Đề 4 mỗi đề 50 câu (nguyên văn 100% từ tài liệu gốc).</p>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT DỮ LIỆU & LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU NGUYÊN VĂN 198 CÂU HỎI TỪ 4 FILE ĐỀ THI (TUYỆT ĐỐI GIỮ NGUYÊN)
+    // =========================================================================
+    const EXAM_BANK = [
+      {
+        id: 'de-1',
+        title: 'Đề 1: Luật Kinh Doanh',
+        shortTitle: 'Đề 1',
+        note: 'Đề 1 gốc có 48 câu theo đúng tài liệu cung cấp',
+        questions: [
+          {
+            num: 1,
+            q: "Câu 1: Số lượng thành viên tối đa trong công ty trách nhiệm hữu hạn từ 2 thành viên trở lên là:",
+            options: [
+              { key: "a", text: "a) 40 thành viên" },
+              { key: "b", text: "b) 45 thành viên" },
+              { key: "c", text: "c) 50 thành viên" },
+              { key: "d", text: "d) 55 thành viên" }
+            ],
+            answer: "c",
+            explanation: "số lượng thành viên của cty TNHH 2 TV từ 2 đến 50 người"
+          },
+          {
+            num: 2,
+            q: "Câu 2: Pháp nhân đóng một vai trò quan trọng trong đời sống của xã hội nên pháp luật Việt Nam đã quy định một cách cụ thể trong:",
+            options: [
+              { key: "a", text: "a) Bộ luật dân sự" },
+              { key: "b", text: "b) Bộ luật hình sự" },
+              { key: "c", text: "c) Bộ luật thương mại" },
+              { key: "d", text: "d) Bộ luật hình sự" }
+            ],
+            answer: "a",
+            explanation: ""
+          },
+          {
+            num: 3,
+            q: "Câu 3: Vốn pháp định là:",
+            options: [
+              { key: "a", text: "a) Mức vốn tối thiểu cần phải có để thành lập doanh nghiệp" },
+              { key: "b", text: "b) Vốn góp của nhà nước vào doanh nghiệp" },
+              { key: "c", text: "c) Vốn do các thành viên góp theo quy định của pháp luật" },
+              { key: "d", text: "d) Cả 3 đều đúng" }
+            ],
+            answer: "a",
+            explanation: "Vốn pháp định là mức vốn tối thiểu phải có để có thể thành lập một doanh nghiệp. Vốn pháp định do Cơ quan có thẩm quyền ấn định, mà nó được xem là có thể thực hiện được dự án khi thành lập doanh nghiệp."
+          },
+          {
+            num: 4,
+            q: "Câu 4: Công ty X phải nhận lại chị Y trở lại làm việc khi:",
+            options: [
+              { key: "a", text: "a. Đơn phương chấm dứt hợp đồng trái pháp luật" },
+              { key: "b", text: "b. Không trả trợ cấp mất việc làm" },
+              { key: "c", text: "c. Cả a,b đều đúng" },
+              { key: "d", text: "d. Cả a,b đều sai" }
+            ],
+            answer: "a",
+            explanation: "(Điều 41 BLLĐ 2019) thì NSDLĐ đơn phương chấm dứt HĐLĐ trái pháp luật sẽ phải nhận NLĐ trở lại làm việc theo HĐLĐ đã giao kết"
+          },
+          {
+            num: 5,
+            q: "Câu 5: Vốn điều lệ là:",
+            options: [
+              { key: "a", text: "a) Vốn góp của các thành viên và được ghi vào bản điều lệ của công ty." },
+              { key: "b", text: "b) Vốn góp theo quy định của pháp luật" },
+              { key: "c", text: "c) Vốn hoạt động chính của Doanh nghiệp" },
+              { key: "d", text: "d) Vốn cố định của Doanh nghiệp" }
+            ],
+            answer: "a",
+            explanation: "Xem lại lý thuyết vốn điều lệ"
+          },
+          {
+            num: 6,
+            q: "Câu 6: Cơ quan có quyền lực cao nhất của Công ty Cổ phần là:",
+            options: [
+              { key: "a", text: "a) Đại hội đồng cổ đông" },
+              { key: "b", text: "b) Hội đồng quản trị" },
+              { key: "c", text: "c) Ban giám đốc" },
+              { key: "d", text: "d) Ban kiểm soát" }
+            ],
+            answer: "a",
+            explanation: "Đại hội đồng cổ đông gồm tất cả cổ đồng có quyền biểu quyết, là cơ quan quyết định cao nhất của CTCP"
+          },
+          {
+            num: 7,
+            q: "Câu 7: Công ty cổ phần Cát Lợi được thành lập vào tháng 9/2004 kinh doanh trong lĩnh vực dịch vụ với 5 cổ đông là: M, N, P, K, E trong đó M, N, K là cổ đông sáng lập của công ty (M sở hữu 30% CP, N sở hữu 30% CP, K sở hữu 20% CP, P sở hữu 10% CP, E  sở hữu 10% CP). Điều kiện tiến hành phiên họp ĐHĐCĐ lần 1 của công ty Cát Lợi:",
+            options: [
+              { key: "a", text: "a. M, K" },
+              { key: "b", text: "b. E, P, K" },
+              { key: "c", text: "c. M, N" },
+              { key: "d", text: "d. N, E, K" }
+            ],
+            answer: "c",
+            explanation: "(Điều 145 Luật DN 2020) Cuộc họp Đại hội đồng cổ đông được tiến hành khi có số cổ đông dự họp đại diện trên 50% tổng số phiếu biểu quyết; tỷ lệ cụ thể do Điều lệ công ty quy định."
+          },
+          {
+            num: 8,
+            q: "Câu 8: Theo luật chứng khoán Việt nam mệnh giá của một tờ cổ phiếu bằng:",
+            options: [
+              { key: "a", text: "a) Một cổ phần" },
+              { key: "b", text: "b) Ba cổ phần" },
+              { key: "c", text: "c) Sáu cổ phần" },
+              { key: "d", text: "d) Tám cổ phần" }
+            ],
+            answer: "a",
+            explanation: ""
+          },
+          {
+            num: 9,
+            q: "Câu 9: Cổ phần được thể hiện dưới hình thức một chứng thư được gọi là:",
+            options: [
+              { key: "a", text: "a) Tờ trái phiếu" },
+              { key: "b", text: "b) Cổ tức" },
+              { key: "c", text: "c) Cổ phiếu có ghi danh" },
+              { key: "d", text: "d) Cổ phiếu không ghi danh" }
+            ],
+            answer: "c",
+            explanation: "Cổ phiếu ghi danh: là cổ phiếu có ghi tên người sở hữu trên tờ cổ phiếu, được thể hiện dưới hình thức một chứng thư"
+          },
+          {
+            num: 10,
+            q: "Câu 10: Người đại diện theo pháp luật của công ty cổ phần là:",
+            options: [
+              { key: "a", text: "a) Tổng giám đốc" },
+              { key: "b", text: "b) Chủ tịch hội đồng quản trị" },
+              { key: "c", text: "c) Do điều lệ công ty quy định" },
+              { key: "d", text: "d) Tất cả đều sai" }
+            ],
+            answer: "c",
+            explanation: "Thông thường nếu công ty cổ phần chỉ có một người đại diện theo pháp luật thì đó là Chủ tịch Hội đồng quản trị hoặc Giám đốc. Nếu Điều lệ công ty không có quy định về người đại diện theo pháp luật thì pháp luật quy định Chủ tịch Hội đồng quản trị là người đại diện theo pháp luật của công ty."
+          },
+          {
+            num: 11,
+            q: "Câu 11: Trong công ty Trách nhiệm hữu hạn 1 thành viên, chủ sở hữu có thể là:",
+            options: [
+              { key: "a", text: "a) Tổ chức" },
+              { key: "b", text: "b) Cá nhân" },
+              { key: "c", text: "c) Cá nhân hoặc tổ chức" },
+              { key: "d", text: "d) Cơ quan nhà nước" }
+            ],
+            answer: "c",
+            explanation: "Chủ sở hữu Công ty TNHH 1 thành viên là cá nhân hoặc tổ chức"
+          },
+          {
+            num: 12,
+            q: "Câu 12: Công ty trách nhiệm hữu hạn có quyền phát hành:",
+            options: [
+              { key: "a", text: "a) Cổ phiếu" },
+              { key: "b", text: "b) Trái phiếu" },
+              { key: "c", text: "c) Thương phiếu" },
+              { key: "d", text: "d) Công trái" }
+            ],
+            answer: "b",
+            explanation: "Doanh nghiệp phát hành trái phiếu là công ty cổ phần, công ty trách nhiệm hữu hạn được thành lập và hoạt động theo pháp luật Việt Nam."
+          },
+          {
+            num: 13,
+            q: "Câu 13: Công ty XY mua của công ty MN số lượng võng xếp thông minh. Khi công ty XY bản ra thị trường thì bị công ty B phát hiện kiểu dáng võng xếp giống với kiểu dáng võng của công ty B đã được cấp giấy chứng nhận độc quyền về kiểu dáng công nghiệp. Việc chịu trách nhiệm về việc vi phạm sở hữu trí tuệ do công ty nào phải gánh chịu?",
+            options: [
+              { key: "a", text: "a. Công ty XY" },
+              { key: "b", text: "b. Công ty XY phải chịu trách nhiệm trước, sau đó yêu cầu công ty MN hoàn trả cho mình các thiệt hại" },
+              { key: "c", text: "c. Công ty XY và NM liên đới chịu trách nhiệm" },
+              { key: "d", text: "d. Công ty MN" }
+            ],
+            answer: "d",
+            explanation: ""
+          },
+          {
+            num: 14,
+            q: "Câu 14: Một hoặc một số cổ đông nắm giữ trên 5% tổng số cổ phần có quyền yêu cầu triệu tập họp:",
+            options: [
+              { key: "a", text: "a) Hội đồng quản trị" },
+              { key: "b", text: "b) Ban kiểm soát" },
+              { key: "c", text: "c) Ban giám đốc" },
+              { key: "d", text: "d) Đại hội đồng cổ đông" }
+            ],
+            answer: "d",
+            explanation: "Theo mục b, khoản 2 Điều 115 Luật DN 2020, Cổ đông hoặc nhóm cổ đông sở hữu từ 05% tổng số cổ phần phổ thông trở lên hoặc một tỷ lệ khác nhỏ hơn theo quy định  tại Điều lệ công ty có quyền Yêu cầu triệu tập họp Đại hội đồng cổ đông trong trường hợp quy định tại khoản 3 Điều này"
+          },
+          {
+            num: 15,
+            q: "Câu 15: Phán quyết giải quyết tranh chấp giữa công ty X với công ty Y có giá bắt buộc thi hành là:",
+            options: [
+              { key: "a", text: "a. Phán quyết của tòa án" },
+              { key: "b", text: "b. Phán quyết của trọng tài" },
+              { key: "c", text: "c. Cả a,b đều đúng" },
+              { key: "d", text: "d. Cả a,b đều sai" }
+            ],
+            answer: "c",
+            explanation: "Cả phán quyết của tòa án và trọng tài đều mang tính bắt buộc"
+          },
+          {
+            num: 16,
+            q: "Câu 16: Tòa án kinh tế được thành lập tại:",
+            options: [
+              { key: "a", text: "a) Tòa án nhân dân cấp quận, huyện" },
+              { key: "b", text: "b) Tòa án nhân cấp tỉnh hoặc thành phố trực thuộc trung ương" },
+              { key: "c", text: "c) Những thành phố lớn" },
+              { key: "d", text: "d) Cả 2 đều sai" }
+            ],
+            answer: "b",
+            explanation: "Tòa án kinh tế là tòa chuyên trách thuộc hệ thống tòa án nhân dân, được tổ chức ở Tòa án nhân dân tối cao và tòa án nhân dân tỉnh, thành phố trực thuộc trung ương."
+          },
+          {
+            num: 17,
+            q: "Câu 17: Nghị quyết đại hội đồng cổ đông có thể bị yêu cầu tòa án xem xét hủy bỏ trong thời hạn:",
+            options: [
+              { key: "a", text: "a) 60 ngày kể từ ngày thong qua" },
+              { key: "b", text: "b) 90 ngày kể từ ngày thông qua" },
+              { key: "c", text: "c) 30 ngày kể từ ngày thong qua" },
+              { key: "d", text: "d) Cả 3 câu đều sai" }
+            ],
+            answer: "b",
+            explanation: "Điều 157 Luật DN 2020, Trong thời hạn 90 ngày kể từ ngày nhận được nghị quyết hoặc biên bản họp Đại hội đồng cổ đông hoặc biên bản kết quả kiểm phiếu lấy ý kiến Đại hội đồng cổ đông, cổ đông, nhóm cổ đông quy định tại khoản 2 Điều 115 của Luật này có quyền yêu cầu Tòa án hoặc Trọng tài xem xét, hủy bỏ nghị quyết hoặc một phần nội dung nghị quyết Đại hội đồng cổ đông"
+          },
+          {
+            num: 18,
+            q: "Câu 18: Tranh chấp sẽ được giải quyết bằng trọng tài nếu:",
+            options: [
+              { key: "a", text: "a) Không được tòa án thụ lý" },
+              { key: "b", text: "b) Nếu khi tranh chấp xảy ra có 1 bên bị mất tư cách pháp nhân" },
+              { key: "c", text: "c) Nếu trong hợp đồng các bên có thỏa thuận trọng tài" },
+              { key: "d", text: "d) Không câu nào đúng" }
+            ],
+            answer: "c",
+            explanation: "Khoản 1 Điều 5 Luật trọng tài thương mại, tranh chấp được giải quyết bằng Trọng tài nếu các bên có THỎA THUẬN TRỌNG TÀI."
+          },
+          {
+            num: 19,
+            q: "Câu 19: Tòa án kinh tế trong tòa án nhân dân tối cao chuyên:",
+            options: [
+              { key: "a", text: "a) Xét xử phúc thẩm những bản án của tòa kinh tế cấp tỉnh bị kháng cáo hoặc kháng nghị" },
+              { key: "b", text: "b) Xét xử giám đốc thẩm, tái thẩm những bản án kinh tế của tòa kinh tế cấp tỉnh đã có hiệu lực pháp luật và bị kháng nghị" },
+              { key: "c", text: "c) Cả 2 câu trên đều đúng" },
+              { key: "d", text: "d) Cả 2 câu trên đều sai" }
+            ],
+            answer: "b",
+            explanation: "Toà kinh tế tòa án nhân dân tỉnh, thành phố trực thuộc trung ương có thẩm quyền: xét xử sơ thẩm các vụ án kinh tế theo quy định của pháp luật tố tụng; xét xử phúc thẩm những vụ án kinh tế mà bản án, quyết định chưa có hiệu lực pháp luật của toà án cấp dưới bị kháng cáo, kháng nghị, giải quyết yêu cầu tuyên bố phá sản doanh nghiệp."
+          },
+          {
+            num: 20,
+            q: "Câu 20: Hội đồng xét xử trong phiên tòa phúc thẩm gồm:",
+            options: [
+              { key: "a", text: "a) Hai thẩm phán và 3 Hội thẩm nhân dân" },
+              { key: "b", text: "b) Ba thẩm phán và 2 Hội thẩm nhân dân" },
+              { key: "c", text: "c) Chỉ gồm ba thẩm phán" },
+              { key: "d", text: "d) Chỉ gồm 3 hội thẩm nhân dân để đảm bảo tính khách quan" }
+            ],
+            answer: "c",
+            explanation: "Hội đồng xét xử phúc thẩm gồm ba Thẩm phán và trong trường hợp cần thiết có thể có thêm hai Hội thẩm nhân dân."
+          },
+          {
+            num: 21,
+            q: "Câu 21: Cơ quan xét xử giám đốc thẩm, tái thẩm tòa án nhân dân cấp tỉnh là:",
+            options: [
+              { key: "a", text: "a) Hội đồng thẩm phán tòa án nhân dân cấp tỉnh" },
+              { key: "b", text: "b) Hội đồng thẩm phán tòa án nhân dân cấp trung ương" },
+              { key: "c", text: "c) Ủy ban thẩm phán tòa án nhân dân cấp tính" },
+              { key: "d", text: "d) Cả 3 câu trên đều sai" }
+            ],
+            answer: "a",
+            explanation: "Cơ quan xét xử giám đốc thẩm, tái thẩm tòa án nhân dân cấp tỉnh là hội đồng thẩm phán tòa án nhân dân cấp tỉnh"
+          },
+          {
+            num: 22,
+            q: "Câu 22: Trong công ty cổ phần, vốn điều lệ được chia thành nhiều phần bằng nhau và được gọi là:",
+            options: [
+              { key: "a", text: "a) Cổ đông" },
+              { key: "b", text: "b) Cổ tức" },
+              { key: "c", text: "c) Cổ phiếu" },
+              { key: "d", text: "d) Cổ phần" }
+            ],
+            answer: "d",
+            explanation: "Cổ phần là vốn điều lệ được chia thành nhiều phần bằng nhau"
+          },
+          {
+            num: 23,
+            q: "Câu 23: Khi góp vốn vào công ty bằng tài sản thì:",
+            options: [
+              { key: "a", text: "a) Tài sản phải được định giá bằng tiền" },
+              { key: "b", text: "b) Tài sản phải được chuyển quyền sở hữu sang cho công ty" },
+              { key: "c", text: "c) Chỉ cần định giá và không phải chuyển quyền sở hữu" },
+              { key: "d", text: "d) Phải định giá và chuyển quyền sở hữu sang cho công ty" }
+            ],
+            answer: "d",
+            explanation: "Điều 36 Luật DN 2020"
+          },
+          {
+            num: 24,
+            q: "Câu 24: Bồi thường thiệt hại do hành vi vi phạm pháp luật là:",
+            options: [
+              { key: "a", text: "a) Trách nhiệm dân sự" },
+              { key: "b", text: "b) Trách nhiệm hành chính" },
+              { key: "c", text: "c) Trách nhiệm hình sự" },
+              { key: "d", text: "d) Cả a,b,c đều đúng" }
+            ],
+            answer: "a",
+            explanation: "Bồi thường thiệt hại là hình thức trách nhiệm dân sự nhằm buộc bên có hành vi gây ra thiệt hại phải khắc phục hậu quả bằng cách đền bù các tổn thất về vật chất và tinh thần cho bên bị thiệt hại."
+          },
+          {
+            num: 25,
+            q: "Câu 25: Giám đốc thẩm:",
+            options: [
+              { key: "a", text: "a) Là một cấp xét xử" },
+              { key: "b", text: "b) Là một thủ tục tố tụng" },
+              { key: "c", text: "c) Là một cấp xét xử đặc biệt" },
+              { key: "d", text: "d) Cả ba câu trên đều sai" }
+            ],
+            answer: "b",
+            explanation: "Giám đốc thẩm là một thủ tục đặc biệt"
+          },
+          {
+            num: 26,
+            q: "Câu 26: Thời hạn kháng nghị để xét xử tái thẩm kể từ ngày người có thẩm quyền kháng nghị biết được căn cứ để kháng nghị là:",
+            options: [
+              { key: "a", text: "a) 1 năm" },
+              { key: "b", text: "b) 2 năm" },
+              { key: "c", text: "c) 3 năm" },
+              { key: "d", text: "d) 4 năm" }
+            ],
+            answer: "a",
+            explanation: "Thời hạn kháng nghị theo thủ tục tái thẩm là 01 năm, kể từ ngày người có thẩm quyền kháng nghị biết được căn cứ đề kháng nghị theo thủ tục tái thẩm"
+          },
+          {
+            num: 27,
+            q: "Câu 27: Người có quyền kháng nghị giám đốc thẩm và tái thẩm là",
+            options: [
+              { key: "a", text: "a) Người có quyền và nghĩa vụ liên quan đến vụ án" },
+              { key: "b", text: "b) Nguyên đơn hoặc bị đơn" },
+              { key: "c", text: "c) Chánh án Tòa án nhân dân hoặc Viện trưởng Viện Kiểm sát nhân dân" },
+              { key: "d", text: "d) Các câu trên đều đúng" }
+            ],
+            answer: "c",
+            explanation: "Điều 400 Bộ luật Tố tụng hình sự 2015."
+          },
+          {
+            num: 28,
+            q: "Câu 28: Hội đồng xét xử sơ thẩm một vụ án kinh tế gồm:",
+            options: [
+              { key: "a", text: "a) Hai thẩm phán và 1 hội thẩm nhân dân" },
+              { key: "b", text: "b) Ba thẩm phán" },
+              { key: "c", text: "c) Một thẩm phán và hai hội thẩm nhân dân" },
+              { key: "d", text: "d) Một thẩm phán và 1 thư ký tòa án" }
+            ],
+            answer: "a",
+            explanation: "Pháp luật quy định cụ thể thành phần của Hội đồng xét xử, Hội đồng xét xử sơ thẩm gồm một Thẩm phán và hai Hội thẩm nhân dân đối với án hình sự, án dân sự; hai Thẩm phán và một Hội thẩm nhân dân đối với án KINH TẾ, án hành chính. Trong trường hợp vụ án hình sự có tính chất nghiêm trọng, phức tạp, kể cả các vụ ăn mà theo khung hình phạt có mức án cao nhất là tử hình, thì Hội đồng xét xử sơ thẩm có thể gồm hai Thẩm phán và ba Hội thẩm nhân dân."
+          },
+          {
+            num: 29,
+            q: "Câu 29: Ông C sở hữu 15% cổ phần ưu đãi cổ tức của công ty cổ phần Thanh Thanh Hiền:",
+            options: [
+              { key: "a", text: "a. Ông C đc nhận cổ tức nga cả khi công ty cổ phần Thanh Thanh Hiền thua lỗ" },
+              { key: "b", text: "b. Ông C được tham dự Đại hội đồng cổ đông công ty cổ phần Thanh Thanh Hiền" },
+              { key: "c", text: "c. Ứng cử vào Hội đồng quản trị công ty cổ phần Thanh Thanh Hiền" },
+              { key: "d", text: "d. Ông C được nhận cổ tức chỉ khi công ty cổ phần Thanh Thanh Hiền làm ăn có lãi" }
+            ],
+            answer: "a",
+            explanation: "Cổ tức cố định không phụ thuộc vào kết quả kinh doanh của công ty. Cổ đông sở hữu cổ phần ưu đãi cổ tức có quyền nhận cổ tức theo quy định tại khoản 1 Điều 117 Luật DN 2020."
+          },
+          {
+            num: 30,
+            q: "Câu 30: Cổ phần ưu đãi về biểu quyết không được cấp cho:",
+            options: [
+              { key: "a", text: "a) Cổ đông là tổ chức được chính phủ ủy quyền" },
+              { key: "b", text: "b) Cổ đông sáng lập" },
+              { key: "c", text: "c) Bất cứ cổ đông nào của công ty nếu cổ phần của họ từ 1% trở lên" }
+            ],
+            answer: "c",
+            explanation: "Khoản 1 Điều 116 Luật DN 2020, Chi có tổ chức được Chính phủ ủy quyền và cổ đông sáng lập được quyền nắm giữ cổ phần ưu đãi biểu quyết"
+          },
+          {
+            num: 31,
+            q: "Câu 31: Cổ phần ưu đãi của cổ đông sáng lập chỉ có giá trị trong thời hạn:",
+            options: [
+              { key: "a", text: "a) Hai năm" },
+              { key: "b", text: "b) Ba năm" },
+              { key: "c", text: "c) Bốn năm" },
+              { key: "d", text: "d) Không quy định thời gian" }
+            ],
+            answer: "b",
+            explanation: "Khoản 7 Điều 116 Luật DN 2020, Ưu đãi biểu quyết của cổ đông sáng lập có hiệu lực trong 03 năm kể từ ngày công ty được cấp Giấy chứng nhận đăng ký doanh nghiệp."
+          },
+          {
+            num: 32,
+            q: "Câu 32: Các cổ đông sáng lập phải góp đủ số cổ phần đã đăng ký mua trong thời gian:",
+            options: [
+              { key: "a", text: "a) 60 ngày kể từ ngày được cấp giấy chứng nhận đăng ký kinh doanh" },
+              { key: "b", text: "b) 90 ngày kể từ ngày được cấp giấy chứng nhận đăng ký kinh doanh" },
+              { key: "c", text: "c) Một năm kể từ ngày được cấp giấy chứng nhận đăng ký kinh doanh" },
+              { key: "d", text: "d) Phải góp ngay" }
+            ],
+            answer: "b",
+            explanation: "Điều 113 Luật DN 2020, Các cổ đông phải thanh toán đủ số cổ phần đã đăng ký mua trong thời hạn 90 ngày kể từ ngày được cấp Giấy chứng nhận đăng ký doanh nghiệp"
+          },
+          {
+            num: 33,
+            q: "Câu 33: Muốn thành lập hợp tác xã thì phải đăng ký kinh doanh tại:",
+            options: [
+              { key: "a", text: "a) Ủy ban nhân dân phường" },
+              { key: "b", text: "b) Tất cả đều đúng" },
+              { key: "c", text: "c) Ủy ban nhân dân huyện" },
+              { key: "d", text: "d) Ủy ban nhân dân xã" }
+            ],
+            answer: "c",
+            explanation: "Khi đăng ký thành lập hợp tác xã thì sẽ nộp hồ sơ đăng ký tại phòng tài chính  - kế hoạch thuộc Ủy ban nhân dân cấp huyện nơi Hợp tác xã đặt trụ sở chính"
+          },
+          {
+            num: 34,
+            q: "Câu 34: Tháng 1/2017 người dân ở ven biển miền Trung phát hiện số đồ gốm (thế kỉ 15). Trên con tàu bị chìm đắm, họ trục vớt số đồ gốm và giấu số đồ đồ gốm được thu để bán cho những người buôn đồ cổ. Nếu bị cơ quan Nhà nước có thẩm quyền phát hiện số đồ gốm thì:",
+            options: [
+              { key: "a", text: "a. Người phát hiện được chia một nửa, một nửa thuộc về nhà nước" },
+              { key: "b", text: "b. Người phát hiện phải nộp toàn bộ cho cơ quan Nhà nước" },
+              { key: "c", text: "c. Người phát hiện được chia 1/3 giá trị" },
+              { key: "d", text: "d. Người phát hiện được chia 2/3" }
+            ],
+            answer: "b",
+            explanation: "Khoản 1 Điều 229 BLDS 2015, 1. Người phát hiện tài sản bị chôn, giấu, bị vùi lấp, chìm đắm phải thông báo hoặc trả lại ngay cho chủ sở hữu; nếu không biết ai là chủ sở hữu thì phải thông báo hoặc giao nộp cho Uỷ ban nhân dân cấp xã hoặc công an cấp xã nơi gần nhất hoặc cơ quan nhà nước có thẩm quyền khác theo quy định của pháp luật."
+          },
+          {
+            num: 35,
+            q: "Câu 35: Người nước ngoài có thể đầu tư vào Việt nam dưới hình thức:",
+            options: [
+              { key: "a", text: "a) Hợp đồng hợp tác kinh doanh" },
+              { key: "b", text: "b) Liên doanh" },
+              { key: "c", text: "c) Hợp tác xã" },
+              { key: "d", text: "d) Cả ba câu đều đúng" }
+            ],
+            answer: "b",
+            explanation: "Người nước ngoài có thể đầu tư vào Việt Nam với hình thức đầu tư trực tiếp, bao gồm thành lập tổ chức kinh tế liên doanh giữa các nhà đầu tư trong nước và nhà đầu tư nước ngoài."
+          },
+          {
+            num: 36,
+            q: "Câu 36: An chấm dứt hợp đồng lao động với công ty TNHH Bình Phú vào ngày 08/5/2022.  Trong vòng bao nhiêu ngày kể từ ngày chấm dứt hợp đồng lao động, công ty TNHH Bình Phú có trách nhiệm thanh toán đầy đủ các khoản tiền cho An ?",
+            options: [
+              { key: "a", text: "a) 14 ngày" },
+              { key: "b", text: "b) 45 ngày" },
+              { key: "c", text: "c) 30 ngày" },
+              { key: "d", text: "d) 35 ngày" }
+            ],
+            answer: "a",
+            explanation: "Căn cứ khoản 1 Điều 48 Bộ luật Lao động 2019 quy định về trách nhiệm khi chấm dứt hợp đồng lao động"
+          },
+          {
+            num: 37,
+            q: "Câu 37: Giao dịch nào giữa công ty với người có liên quan cần được Đại hội đồng cổ đông trong Công ty Cổ phần chấp thuận (nếu điều lệ công ty không quy định khác)?",
+            options: [
+              { key: "a", text: "a) Giao dịch có giá trị bằng 20% tổng giá trị tài sản của công ty giữa công ty với Tổng giám đốc của công ty." },
+              { key: "b", text: "b) Giao dịch có giá trị bằng 10% tổng giá trị tài sản của công ty giữa công ty với cổ đông  của công ty" },
+              { key: "c", text: "c) Giao dịch có giá trị bằng 25% tổng giá trị tài sản của công ty giữa công ty với con của  thành viên Hội Đồng quản trị của công ty" },
+              { key: "d", text: "d) Giao dịch có giá trị bằng 50% tổng giá trị tài sản của công ty giữa công ty với vợ của Tổng giám Đốc của công ty" }
+            ],
+            answer: "d",
+            explanation: "Điều 162 Luật doanh nghiệp"
+          },
+          {
+            num: 38,
+            q: "Câu 38: Công ty TNHH có từ 2 thành viên trở lên phảo có Ban kiểm soát khi:",
+            options: [
+              { key: "a", text: "a) Có từ 10 thành viên trở lên" },
+              { key: "b", text: "b) Có từ 11 thành viên trở lên" },
+              { key: "c", text: "c) Có từ 12 thành viên trở lên" },
+              { key: "d", text: "d) Các câu trên đều sai" }
+            ],
+            answer: "b",
+            explanation: "Nếu công ty TNHH 2 thành viên trở lên có từ 11 thành viên trở lên thì bắt buộc phải thành lập Ban kiểm soát."
+          },
+          {
+            num: 39,
+            q: "Câu 39: Công ty Cổ phần HD có 7 thành viên HĐQT, tại cuộc họp HĐQT tháng 12/2020 có 7 thành viên tham dự họp bàn để quyết định đầu tư dự án kinh doanh với giá trị trên 35% giá trị tài sản của công ty theo báo cáo tài chính gần nhất. Khi biểu quyết có 6/7 thành viên HĐQT đồng ý. Tìm phương án đúng:",
+            options: [
+              { key: "a", text: "a. Nghị quyết của HĐQT không có giá trị" },
+              { key: "b", text: "b. Nghị quyết của HĐQT phải được lấy ý kiến ĐHĐCĐ bằng văn bản" },
+              { key: "c", text: "c. Nghị quyết của HĐQT phải được chủ tịch HĐQT ký xác thực" },
+              { key: "d", text: "d. Nghị quyết của HĐQT sẽ được thông qua" }
+            ],
+            answer: "a",
+            explanation: "Điểm đ Khoản 1 Điều 148 Luật DN 2020, Dự án đầu tư hoặc bán tài sản có giá trị từ 35% tổng giá trị tài sản trở lên được ghi trong báo cáo tài chính gần nhất của công ty, trừ trường hợp Điều lệ công ty quy định tỷ lệ hoặc giá trị khác"
+          },
+          {
+            num: 40,
+            q: "Câu 40: Trong công ty TNHH một thành viên, chủ sở hữu là:",
+            options: [
+              { key: "a", text: "a) Chủ tịch công ty" },
+              { key: "b", text: "b) Chủ tịch hội đồng thành viên" },
+              { key: "c", text: "c) Trưởng Ban kiểm soát" },
+              { key: "d", text: "d) Các câu trên đều đúng" }
+            ],
+            answer: "d",
+            explanation: "Chủ sở hữu Công ty TNHH 1 thành viên là cá nhân hoặc tổ chức."
+          },
+          {
+            num: 41,
+            q: "Câu 41: Hội đồng quản trị là cơ quan có quyền quản lý trong:",
+            options: [
+              { key: "a", text: "a) Công ty TNHH có từ 2 thành viên trở lên" },
+              { key: "b", text: "b) Công ty Cổ phần" },
+              { key: "c", text: "c) Công ty hợp danh" },
+              { key: "d", text: "d) Không có câu nào đúng." }
+            ],
+            answer: "b",
+            explanation: "Hội đồng quản trị (HĐQT) là cơ quan quản lý công ty cổ phần."
+          },
+          {
+            num: 42,
+            q: "Câu 42: Hợp đồng hợp tác kinh doanh được viết tắt theo tiếng Anh là:",
+            options: [
+              { key: "a", text: "a) BBC" },
+              { key: "b", text: "b) BCC" },
+              { key: "c", text: "c) CPB" },
+              { key: "d", text: "d) Không có câu nào đúng" }
+            ],
+            answer: "b",
+            explanation: "Hợp đồng hợp tác kinh doanh (hợp đồng BCC, Business Cooperation Contract) là hợp đồng được ký giữa các nhà đầu tư nhằm hợp tác kinh doanh phân chia lợi nhuận, phân chia sản phẩm mà không thành lập tổ chức kinh tế"
+          },
+          {
+            num: 43,
+            q: "Câu 43: Chủ thể kinh doanh không có tư cách pháp nhân:",
+            options: [
+              { key: "a", text: "a) Doanh nghiệp tư nhân, cá nhân, tổ hợp tác, Hộ kinh doanh cá thể" },
+              { key: "b", text: "b) Doanh nghiệp tư nhân, Hợp tác xã, hộ gia đình" },
+              { key: "c", text: "c) Các loại hình công ty" },
+              { key: "d", text: "d) Tất cả đều sai" }
+            ],
+            answer: "a",
+            explanation: "Lý thuyết chương 5"
+          },
+          {
+            num: 44,
+            q: "Câu 44: Khi góp vốn vào công ty bằng tài sản thì:",
+            options: [
+              { key: "a", text: "a) Phải định giá và chuyển quyền sở hữu sang cho công ty" },
+              { key: "b", text: "b) Tài sản phải được chuyển quyền sở hữu sang cho công ty" },
+              { key: "c", text: "c) Chỉ cần định giá và không phải chuyển quyền sở hữu" },
+              { key: "d", text: "d) Tài sản phải được định giá bằng tiền" }
+            ],
+            answer: "a",
+            explanation: "Điều 36 Luật DN 2020"
+          },
+          {
+            num: 45,
+            q: "Câu 45: Theo quy định tại Điều 402 BLDS 2015, có bao nhiêu cách phân loại hợp đồng chủ yếu?",
+            options: [
+              { key: "a", text: "a) 8" },
+              { key: "b", text: "b) 7" },
+              { key: "c", text: "c) 5" },
+              { key: "d", text: "d) 6" }
+            ],
+            answer: "d",
+            explanation: ""
+          },
+          {
+            num: 46,
+            q: "Câu 46: Năng lực pháp luật của cá nhân",
+            options: [
+              { key: "a", text: "a) Có từ lúc sinh ra, mất khi người đó yêu cầu Tòa án làm thủ tục tuyên bố mất năng lực pháp luật" },
+              { key: "b", text: "b) Có từ lúc sinh ra, mất khi chết đi" },
+              { key: "c", text: "c) Có từ lúc 18 tuổi, mất khi chết đi" },
+              { key: "d", text: "d) Có từ lúc 18 tuổi, thay đổi hoặc mất đi khi người đó tham gia một quan hệ pháp luật khác." }
+            ],
+            answer: "b",
+            explanation: ""
+          },
+          {
+            num: 47,
+            q: "Câu 47: Thẩm quyền hủy bỏ phán quyết trọng tài thuộc về:",
+            options: [
+              { key: "a", text: "a) Toà án nhân dân cấp huyện" },
+              { key: "b", text: "b) Toà án nhân dân cấp tỉnh" },
+              { key: "c", text: "c) Bộ trưởng Bộ tư pháp" },
+              { key: "d", text: "d) Chủ tịch ủy ban nhân dân cấp tỉnh" }
+            ],
+            answer: "b",
+            explanation: "Tòa án có thẩm quyền hủy phán quyết là Tòa án nhân dân cấp tỉnh nơi Hội đồng trọng tài đã tuyên phán quyết (Điểm g Khoản 2, Khoản 3 Điều 7 Luật TTTM 2010)"
+          },
+          {
+            num: 48,
+            q: "Câu 48: Bà Minh đặt hàng trên facebook của chị Giang 1000 trứng muối, 50kg bột bánh dẻo và 80kg bột mì với tổng giá trị đơn hàng là 7.600.000₫ để làm bánh trung thu, hẹn sẽ giao và nhận hàng hình thức COD vào ngày 10/8 âm lịch (giao hàng và trả tiền cho shipper). Đến ngày 8/8 âm lịch, biết tin Giang mắc Covid-19 nên chị Minh hủy đơn hàng với lý do sợ lây nhiễm. Chị Giang không đồng ý, yêu cầu chị Minh phải nhận số hàng trên đồng thời thanh toán số tiền 7.600.000đ. Nhận định nào sau đây là nhận định đúng:",
+            options: [
+              { key: "a", text: "a) Chị Minh không thể khởi kiện chị Giang ra tòa án vì 2 bên thỏa thuận giao dịch bằng ngày âm lịch." },
+              { key: "b", text: "b) Giao dịch giữa chị Giang và chị Minh qua facebook được xem là một hợp đồng dân sự." },
+              { key: "c", text: "c) Do đặt hàng trên facebook nên giao dịch giữa chị Giang và chị Minh không được xem như là một hợp đồng." },
+              { key: "d", text: "d) Chị Minh không thể khởi kiện chị Giang ra tòa án vì hành vi không nhận hàng và trả tiền của mình" }
+            ],
+            answer: "b",
+            explanation: "Khoản 1 điều 401, Bộ luật dân sự 2015"
+          }
+        ]
+      },
+      {
+        id: 'de-2',
+        title: 'Đề 2: Luật Kinh Doanh',
+        shortTitle: 'Đề 2',
+        note: 'Đề 2 đầy đủ 50 câu nguyên văn từ tài liệu',
+        questions: [
+          {
+            num: 1,
+            q: "Câu 1: Mua cổ phần có thể được xem là hình thức đầu tư:",
+            options: [
+              { key: "a", text: "a) Trực tiếp" },
+              { key: "b", text: "b) Gián tiếp" },
+              { key: "c", text: "c) Cả 2 câu trên đều đúng" },
+              { key: "d", text: "d) Cả 2 câu trên đều sai" }
+            ],
+            answer: "b",
+            explanation: "Đầu tư gián tiếp hiểu một cách đơn giản đó là nhà đầu tư chỉ tham gia đầu tư vốn và thu hồi lãi thông qua các hình thức như mua cổ phần, cổ phiếu, trái phiếu, cá giấy tờ có giá khác, quỹ đầu tư chứng khoán và thông qua các định chế tài chính trung  gian khác."
+          },
+          {
+            num: 2,
+            q: "Câu 2: Sa tốt nghiệp đại học năm 2021 và nộp đơn vào vị trí nhân viên marketing cho công ty K. Thời gian thử việc tối đa của A là bao nhiêu ngày:",
+            options: [
+              { key: "a", text: "a) 30 ngày" },
+              { key: "b", text: "b) 80 ngày" },
+              { key: "c", text: "c) 60 ngày" },
+              { key: "d", text: "d) 06 ngày làm việc" }
+            ],
+            answer: "c",
+            explanation: "Khoản 2, điều 25 thời gian thử việc Bộ luật lao động 2019"
+          },
+          {
+            num: 3,
+            q: "Câu 3: Công ty hợp danh là công ty được thành lập bởi:",
+            options: [
+              { key: "a", text: "a) Hai công ty có sẵn kết hợp lại với nhau" },
+              { key: "b", text: "b) Phải có ít nhất hai cá nhân chịu trách nhiệm vô hạn" },
+              { key: "c", text: "c) Phải có ít nhất hai thành viên chịu trách nhiệm vô hạn" },
+              { key: "d", text: "d) Phải có ít nhất hai thành viên chịu trách nhiệm hữu hạn" }
+            ],
+            answer: "c",
+            explanation: "Một công ty hợp danh được thành lập nếu ít nhất có hai thành viên thoả thuận với nhau cùng chịu trách nhiệm liên đới vô hạn đối với mọi khoản nợ của công ty."
+          },
+          {
+            num: 4,
+            q: "Câu 4: Chủ doanh nghiệp tư nhân có quyền cho thuê doanh nghiệp của mình nhưng đối với những hoạt động của doanh nghiệp trong quá trình cho thuê:",
+            options: [
+              { key: "a", text: "a) Phải chịu trách nhiệm trước pháp luật" },
+              { key: "b", text: "b) Không phải chịu trách nhiệm trước pháp luật" },
+              { key: "c", text: "c) Chịu trách nhiệm đối với người thuê doanh nghiệp" },
+              { key: "d", text: "d) Chịu trách nhiệm trước pháp luật và người thuê doanh nghiệp" }
+            ],
+            answer: "a",
+            explanation: "Trong thời hạn cho thuê, chủ doanh nghiệp tư nhân vẫn phải chịu trách nhiệm trước pháp luật với tư cách là chủ sở hữu doanh nghiệp."
+          },
+          {
+            num: 5,
+            q: "Câu 5: Theo luật thương mại Việt Nam hiện hành, hợp đồng mua bán hàng hóa có thể được xác lập bằng hình thức:",
+            options: [
+              { key: "a", text: "a) Lời nói hoặc hành vi cụ thể" },
+              { key: "b", text: "b) Chỉ bằng hình thức văn bản" },
+              { key: "c", text: "c) Có thể bằng email" },
+              { key: "d", text: "d) Câu b là câu trả lời sai" }
+            ],
+            answer: "d",
+            explanation: "Xem lại lý thuyết về hợp đồng, Chương 10"
+          },
+          {
+            num: 6,
+            q: "Câu 6: Khi thỏa thuận mức phạt vi phạm hợp đồng, các bên có thể thỏa thuận mức phạt:",
+            options: [
+              { key: "a", text: "a) Tối đa là 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm" },
+              { key: "b", text: "b) Tối đa 8% giá trị của hợp đồng đó" },
+              { key: "c", text: "c) Tối đa là 100% giá trị hợp đồng đó" },
+              { key: "d", text: "d) Không có câu nào đúng" }
+            ],
+            answer: "a",
+            explanation: "Điều 301 Luật thương mại 2005"
+          },
+          {
+            num: 7,
+            q: "Câu 7: Khi hợp đồng bị tuyên bố vô hiệu thì:",
+            options: [
+              { key: "a", text: "a) Không làm phát sinh, thay đổi hay chấm dứt quyền và nghĩa vụ dân sự của các bên kể từ thời điểm xác lập" },
+              { key: "b", text: "b) Các bên phải hoàn trả lại cho nhau những gì đã nhận từ việc giao kết hợp đồng đó và bên có lỗi gây thiệt hại phải có trách nhiệm bồi thường" },
+              { key: "c", text: "c) Các câu trên đều sai" },
+              { key: "d", text: "d) Các câu trên đều đúng" }
+            ],
+            answer: "d",
+            explanation: "Hợp đồng vô hiệu không làm phát sinh, thay đổi, chấm dứt quyền, nghĩa vụ của các bên kể từ thời điểm hợp đồng được xác lập. Khi hợp đồng vô hiệu thì các bên khôi phục lại tình trạng ban đầu, hoàn trả cho nhau những gì đã nhận. Trường hợp không thể hoàn trả được bằng hiện vật thì trị giá thành tiền để hoàn trả."
+          },
+          {
+            num: 8,
+            q: "Câu 8: Công ty Thế Minh muốn đưa vụ việc ra giải quyết bằng trọng tài thương mại với công ty Hòa Bình khi có tranh chấp hợp đồng thì:",
+            options: [
+              { key: "a", text: "a. Tất cả đều đúng" },
+              { key: "b", text: "b. Phải thuộc thẩm quyền của trọng tài" },
+              { key: "c", text: "c. Thỏa thuận trọng tài không vô hiệu" },
+              { key: "d", text: "d. Các bên có thỏa thuận trọng tài" }
+            ],
+            answer: "a",
+            explanation: "xem lại đặc điểm của việc giải quyết tranh chấp bằng trọng tài thương mại"
+          },
+          {
+            num: 9,
+            q: "Câu 9: Thời hiệu khỏi kiện đối với tranh chấp về hợp đồng mua bán hàng hóa là:",
+            options: [
+              { key: "a", text: "a) 2 năm kể từ ngày ký kết hợp đồng" },
+              { key: "b", text: "b) 2 năm kể từ ngày quyền và lợi ích hợp pháp bị xâm phạm" },
+              { key: "c", text: "c) 3 năm kể từ ngày ký kết hợp đồng" },
+              { key: "d", text: "d) 3 năm kể từ ngày quyền và lợi ích hợp pháp bị xâm phạm" }
+            ],
+            answer: "b",
+            explanation: "Điều 319 Luật thương mại 2005, Thời hiệu khởi kiện áp dụng đối với các tranh chấp thương mại là hai năm, kể từ thời điểm quyền và lợi ích hợp pháp bị xâm  phạm, trừ trường hợp quy định tại điểm e khoản 1 Điều 237 của Luật này."
+          },
+          {
+            num: 10,
+            q: "Câu 10: Theo luật thương mại Việt Nam hiện hành, thời hạn khiếu nại về số lượng hàng hóa là:",
+            options: [
+              { key: "a", text: "a) 3 tháng kể từ ngày giao hàng" },
+              { key: "b", text: "b) 6 tháng kể từ ngày giao hàng" },
+              { key: "c", text: "c) 9 tháng kể từ ngày giao hàng" },
+              { key: "d", text: "d) Không có câu nào đúng" }
+            ],
+            answer: "a",
+            explanation: "Khoản 1 điều 318 Luật thương mại 2020, Trừ trường hợp quy định tại điểm đ khoản 1 Điều 237 của Luật này, thời hạn khiếu nại do các bên thỏa thuận, nếu các bên  không có thoả thuận thi thời hạn khiếu nại được quy định như sau: 1. Ba tháng, kể từ ngày giao hàng đối với khiếu nại về số lượng hàng hoá."
+          },
+          {
+            num: 11,
+            q: "Câu 11: Đối với dịch vụ logistics, thời hiệu khởi kiện là:",
+            options: [
+              { key: "a", text: "a) 2 năm kể từ ngày giao hàng" },
+              { key: "b", text: "b) 2 năm kể từ ngày ký kết hợp đồng vận chuyển" },
+              { key: "c", text: "c) 9 tháng kể từ ngày giao hàng" },
+              { key: "d", text: "d) 9 tháng kể từ ngày ký kết hợp đồng vận chuyển" }
+            ],
+            answer: "c",
+            explanation: "Thời hiệu khởi kiện đối với thương nhân kinh doanh dịch vụ logistics là 9 tháng kể từ ngày kể từ ngày giao hàng."
+          },
+          {
+            num: 12,
+            q: "Câu 12: Bên vi phạm hợp đồng trong trường hợp sau sẽ được miễn trách nhiệm:",
+            options: [
+              { key: "a", text: "a) Xảy ra sự kiện bất khả kháng" },
+              { key: "b", text: "b) Theo sự thỏa thuận của các bên" },
+              { key: "c", text: "c) Hành vi vi phạm của một bên hoàn toàn do lỗi của bên kia" },
+              { key: "d", text: "d) Tất cả đều đúng" }
+            ],
+            answer: "d",
+            explanation: "Điều 294 Luật thương mại 2005"
+          },
+          {
+            num: 13,
+            q: "Câu 13: Thời hiệu để yêu cầu tòa án tuyên bố hợp đồng vô hiệu do nội dung vi phạm điều cấm của pháp luật là:",
+            options: [
+              { key: "a", text: "a) 2 năm kể từ ngày hợp đồng được xác lập" },
+              { key: "b", text: "b) 3 năm kể từ ngày hợp đồng được xác lập" },
+              { key: "c", text: "c) 4 năm kể từ ngày hợp đồng được xác lập" },
+              { key: "d", text: "d) Không có câu nào đúng" }
+            ],
+            answer: "d",
+            explanation: "Điều 132 Luật dân sự 2015, Thời hiệu yêu cầu Tòa án tuyên bố giao dịch dân  sự vô hiệu quy định tại các điều 125, 126, 127, 128 và 129 của Bộ luật này là 02 năm kể  từ ngày giao dịch dân sự được xác lập."
+          },
+          {
+            num: 14,
+            q: "Câu 14: Nhận định nào sau đây là SAI:",
+            options: [
+              { key: "a", text: "a) Trọng tài thương mại là tổ chức thuộc chính phủ" },
+              { key: "b", text: "b) Quyết định của trọng tài thương mại không có tính cưỡng chế nhà nước" },
+              { key: "c", text: "c) Trọng tài viên trọng tài thương mại không thể đồng thời là Kiểm sát viên của Viện  kiểm sát nhân dân" },
+              { key: "d", text: "d) Quyết định của trọng tài thương mại có tính cưỡng chế nhà nước." }
+            ],
+            answer: "a",
+            explanation: "Trọng tài thương mại là một tổ chức phi Chính phủ, hoạt động theo pháp luật và quy chế về trọng tài thương mại => A sai Trọng tài thương mại là một chủ thể ra  phán quyết nhưng là tổ chức phi chính phủ nên không có một quyền cưỡng chế nhà nước.  => B đúng Mà chỉ tùy trong trường hợp, điều kiện cụ thể thì phán quyết trọng tải được  đảm bảo thi hành bởi cơ quan thi hành dân sự. Từ đó có thể khẳng định rằng, pháp quyết  trọng tài \"có thể\" được cưỡng chế thi hành nếu pháp quyết này là hợp pháp. => D đúng"
+          },
+          {
+            num: 15,
+            q: "Câu 15: Hoạt động nào dưới đây thuộc phạm vi điều chỉnh đương nhiên của Luật Thương mại là đúng:",
+            options: [
+              { key: "a", text: "a) Hợp đồng gia công giữa thương nhân A và thương nhân B, diễn ra trên lãnh thổ  Việt Nam" },
+              { key: "b", text: "b) Hợp đồng mua bán hàng hóa giữa thương nhân A và thương nhân B, diễn ra trên lãnh thổ Pháp" },
+              { key: "c", text: "c) Hợp đồng chuyển nhượng quyền sử dụng đất giữa ông A và bà B, diễn ra trên lãnh thổ Việt Nam" },
+              { key: "d", text: "d) Hợp đồng tặng cho quyền sử dụng đất giữa ông A và pháp nhân B, diễn ra trên lãnh thổ Việt Nam" }
+            ],
+            answer: "a",
+            explanation: ""
+          },
+          {
+            num: 16,
+            q: "Câu 16: Nhận định nào sau đây là đúng:",
+            options: [
+              { key: "a", text: "a) Trường hợp thành lập Hội đồng trọng tài tại Trung tâm trọng tài thì các bên phải chọn trọng tài viên trong danh sách Trọng tài viên của Trung tâm trọng tài đó" },
+              { key: "b", text: "b) Phiên họp giải quyết tranh chấp bằng trọng tài là không công khai" },
+              { key: "c", text: "c) Các bên có quyền yêu cầu Tòa án hủy bỏ quyết định trọng tài" },
+              { key: "d", text: "d) Cả a,b,c đều đúng" }
+            ],
+            answer: "d",
+            explanation: "Tham khảo Luật trọng tài thương mại 2010"
+          },
+          {
+            num: 17,
+            q: "Câu 17: Mua trái phiếu của công ty cổ phần là hình thức đầu tư:",
+            options: [
+              { key: "a", text: "a) Gián tiếp" },
+              { key: "b", text: "b) Trực tiếp" },
+              { key: "c", text: "c) Vừa trực tiếp, vừa gián tiếp" },
+              { key: "d", text: "d) Thông qua các định chế tài chính" }
+            ],
+            answer: "a",
+            explanation: "Mua trái phiếu là hình thức đầu tư gián tiếp"
+          },
+          {
+            num: 18,
+            q: "Câu 18: Công ty CP A kiện Công ty TNHH B đòi bồi thường thiệt hại từ hành vi giao hàng trẻ. Nghĩa vụ chứng minh thuộc về:",
+            options: [
+              { key: "a", text: "a) Toà án" },
+              { key: "b", text: "b) Công ty TNHH B" },
+              { key: "c", text: "c) Cả ba ý đều đúng" },
+              { key: "d", text: "d) Công ty CP A" }
+            ],
+            answer: "d",
+            explanation: ""
+          },
+          {
+            num: 19,
+            q: "Câu 19: Hình thức đầu tư nào dưới dạng hợp đồng mà không thành lập pháp nhân:",
+            options: [
+              { key: "a", text: "a) Hợp đồng BCC" },
+              { key: "b", text: "b) Hợp đồng BOT" },
+              { key: "c", text: "c) Hợp đồng BTO" },
+              { key: "d", text: "d) Hợp đồng BT" }
+            ],
+            answer: "a",
+            explanation: "Hợp đồng hợp tác kinh doanh (BCC) được coi là một hình thức đầu tư, mà các bên hợp tác với nhau để thực hiện một hoặc một số hoạt động sản xuất, kinh doanh mà không thành lập pháp nhân mới và kết quả kinh doanh sẽ được phân chia cho các bên tham gia hợp đồng."
+          },
+          {
+            num: 20,
+            q: "Câu 20: Lĩnh vực đầu tư nào sau đây là lĩnh vực đầu tư có điều kiện.",
+            options: [
+              { key: "a", text: "a) Dịch vụ giải trí" },
+              { key: "b", text: "b) Mua bán hàng hóa" },
+              { key: "c", text: "c) Dịch vụ vận tải" },
+              { key: "d", text: "d) Sản xuất công nghiệp" }
+            ],
+            answer: "c",
+            explanation: "Các lĩnh vực đầu tư có điều kiện bao gồm: Phát thanh, truyền hình."
+          },
+          {
+            num: 21,
+            q: "Câu 21: Tổ chức kinh tế liên doanh giữa nhà đầu tư trong nước với nhà đầu tư nước ngoài không thể thành lập dưới dạng:",
+            options: [
+              { key: "a", text: "a) Công ty cổ phần" },
+              { key: "b", text: "b) Công ty trách nhiệm hữu hạn" },
+              { key: "c", text: "c) Công ty hợp danh" },
+              { key: "d", text: "d) Doanh nghiệp tư nhân" }
+            ],
+            answer: "d",
+            explanation: "Nhà đầu tư nước ngoài được liên doanh với nhà đầu tư trong nước để đầu từ thành lập công ty trách nhiệm hữu hạn hai thành viên trở lên, công ty cổ phần, công ty hợp danh theo quy định của Luật Doanh nghiệp và pháp luật có liên quan."
+          },
+          {
+            num: 22,
+            q: "Câu 22: Dự án đầu tư trong nước quy mô vốn đầu tư bao nhiêu thì không cần phải làm thủ tục đăng ký đầu tư:",
+            options: [
+              { key: "a", text: "a) Dưới 15 tỷ dồng" },
+              { key: "b", text: "b) Dưới 30 tỷ đồng" },
+              { key: "c", text: "c) Dưới 100 tỷ đồng" },
+              { key: "d", text: "d) Dưới 300 tỷ đồng" }
+            ],
+            answer: "a",
+            explanation: "Dự án không bắt buộc đăng ký đầu tư: Dự án đầu tư trong nước có quy mô vốn đầu tư dưới 15 tỷ Việt Nam đồng và không thuộc lĩnh vực đầu tư có điều kiện"
+          },
+          {
+            num: 23,
+            q: "Câu 23: Quy định về cá nhân kinh doanh không phải đăng ký nằm ở văn bản dưới đây?",
+            options: [
+              { key: "a", text: "a) Cả ba cầu trên đều sai." },
+              { key: "b", text: "b) Nghị định 34/2009/NĐ-CP" },
+              { key: "c", text: "c) Nghị định 39/2007/NĐ-CP" },
+              { key: "d", text: "d) Nghị định 38/2007/NĐ-CP" }
+            ],
+            answer: "c",
+            explanation: ""
+          },
+          {
+            num: 24,
+            q: "Câu 24: Hợp tác xã:",
+            options: [
+              { key: "a", text: "a) Là tổ chức kinh tế tập thể do nhà nước thành lập, chủ yếu ở nông thôn." },
+              { key: "b", text: "b) Là một loại hình DN" },
+              { key: "c", text: "c) Thành viên có thể góp vốn hoặc góp sức vào hợp tác xã" },
+              { key: "d", text: "d) Tự chủ, tự chịu trách nhiệm, bình đẳng và dân chủ trong quản lý hợp tác xã." }
+            ],
+            answer: "d",
+            explanation: "Theo Luật Hợp tác xã 2012 thì khái niệm đã được thay đổi: “Hợp tác xã là tổ chức kinh tế tập thể, đồng sở hữu, có tư cách pháp nhân, do ít nhất 07 thành viên tự  nguyện thành lập và hợp tác tương trợ lẫn nhau trong hoạt động sản xuất, kinh doanh, tạo việc làm nhằm đáp ứng nhu cầu chung của thành viên, trên cơ sở tự chủ, tự chịu  trách nhiệm, bình đẳng và dân chủ trong quản lý hợp tác xã"
+          },
+          {
+            num: 25,
+            q: "Câu 25: Cá nhân có thể trở thành xã viên hợp tác xã khi:",
+            options: [
+              { key: "a", text: "a) Đủ 18 tuổi trở lên" },
+              { key: "b", text: "b) Đủ 18 tuổi" },
+              { key: "c", text: "c) Đủ 16 tuổi" },
+              { key: "d", text: "d) Đủ 17 tuổi trở lên" }
+            ],
+            answer: "a",
+            explanation: ""
+          },
+          {
+            num: 26,
+            q: "Câu 26: Các đối tượng không thể thở thành xã viên hợp tác xã:",
+            options: [
+              { key: "a", text: "a) Cá nhân" },
+              { key: "b", text: "b) Pháp nhân" },
+              { key: "c", text: "c) Hộ gia đình" },
+              { key: "d", text: "d) Người nước ngoài" }
+            ],
+            answer: "d",
+            explanation: "Người nước ngoài thì không được trở thành xã viên hợp tác xã"
+          },
+          {
+            num: 27,
+            q: "Câu 27: Phương thức biểu quyết của xã viên đối với các vấn đề của hợp tác xã",
+            options: [
+              { key: "a", text: "a) Mỗi xã viên có một phiếu biểu quyết" },
+              { key: "b", text: "b) Theo quy định của điều lệ hợp tác xã" },
+              { key: "c", text: "c) Tùy thuộc vào vốn góp của xã viên" },
+              { key: "d", text: "d) Pháp luật không quy định" }
+            ],
+            answer: "a",
+            explanation: ""
+          },
+          {
+            num: 28,
+            q: "Câu 28: Cơ quan nào có thẩm quyền cưỡng chế thi hành quyết định của Trọng tài thương mại:",
+            options: [
+              { key: "a", text: "a) Tòa án nhân dân cấp tỉnh" },
+              { key: "b", text: "b) Sở công an" },
+              { key: "c", text: "c) Phòng thi hành án cấp tỉnh" },
+              { key: "d", text: "d) Thi hành án cấp huyện" }
+            ],
+            answer: "c",
+            explanation: "Lý thuyết về trọng tài thương mại"
+          },
+          {
+            num: 29,
+            q: "Câu 29: Cơ quan nào có thẩm quyền hủy bỏ quyết định của Trọng tài thương mại:",
+            options: [
+              { key: "a", text: "a) Tòa án nhân dân cấp tỉnh" },
+              { key: "b", text: "b) Bộ tự pháp" },
+              { key: "c", text: "c) Tòa án nhân dân cấp huyện" },
+              { key: "d", text: "d) Tòa án nhân dân tối cao" }
+            ],
+            answer: "a",
+            explanation: "Lý thuyết về trọng tài thương"
+          },
+          {
+            num: 30,
+            q: "Câu 30: Quyết định của trọng tài thương mại là:",
+            options: [
+              { key: "a", text: "a) Sơ thẩm" },
+              { key: "b", text: "b) Chung thẩm" },
+              { key: "c", text: "c) Phúc thẩm" },
+              { key: "d", text: "d) Giám đốc thẩm" }
+            ],
+            answer: "b",
+            explanation: "Phán quyết của trọng tài là chung thẩm nên tranh chấp đã được giải quyết sẽ  không được xem xét lại bởi bất kỳ một cấp hoặc cơ quan xét xử nào khác (trừ trường hợp hủy phán quyết trọng tai theo quy định pháp luật)."
+          },
+          {
+            num: 31,
+            q: "Câu 31: Giám đốc công ty TNHH hai thành viên Thuận Phong có toàn quyền:",
+            options: [
+              { key: "a", text: "a. Chỉ đạo hoạt động của ban kiểm soát" },
+              { key: "b", text: "b. Tiếp nhận thành viên mới cho công ty" },
+              { key: "c", text: "c. Ký kết mọi hợp đồng khi điều hành mọi hoạt động kinh doanh" },
+              { key: "d", text: "d. Tất cả đều sai" }
+            ],
+            answer: "d",
+            explanation: "Khoản 2 Điều 63 Luật Doanh nghiệp 2020, Giám đốc hoặc Tổng giám đốc có quyền và nghĩa vụ sau đây: a) Tổ chức thực hiện nghị quyết, quyết định của Hội đồng thành viên; b) Quyết định các vấn đề liên quan đến hoạt động kinh doanh hằng ngày của công ty; c) Tổ chức thực hiện kế hoạch kinh doanh và phương án đầu tư của công ty; d) Ban hành quy chế quản lý nội bộ của công ty, trừ trường hợp Điều lệ công ty có quy định khác; đ) Bổ nhiệm, miễn nhiệm, bãi nhiệm người quản lý trong công ty, trừ chức danh  thuộc thẩm quyền của Hội đồng thành viên; e) Ký kết hợp đồng nhân danh công ty, trừ trường hợp thuộc thẩm quyền của Chủ tịch Hội đồng thành viên; g) Kiến nghị phương án cơ cấu tổ chức công ty; h) Trình báo cáo tài chính hằng năm lên Hội đồng thành viên; i) Kiến nghị phương án sử dụng và phân chia lợi nhuận hoặc xử lý lỗ trong kinh doanh; k) Tuyển dụng lao động; I) Quyền và nghĩa vụ khác được quy định tại Điều lệ công ty, nghị quyết, quyết định của HDTV, hợp đồng lao động."
+          },
+          {
+            num: 32,
+            q: "Câu 32: Số lượng xã viên ít nhất phải có khi thành lập hợp tác xã là:",
+            options: [
+              { key: "a", text: "a) 5 xã viên" },
+              { key: "b", text: "b) 10 xã viên" },
+              { key: "c", text: "c) 07 xã viên" },
+              { key: "d", text: "d) Không quy định" }
+            ],
+            answer: "c",
+            explanation: "Hợp tác xã do ít nhất 7 thành viên tự nguyện thành lập."
+          },
+          {
+            num: 33,
+            q: "Câu 33: Cơ quan nào có thẩm quyền quyết định thành lập Trung tâm trọng tài thương mại:",
+            options: [
+              { key: "a", text: "a) Bộ kế hoạch đầu tư" },
+              { key: "b", text: "b) Bộ tư pháp" },
+              { key: "c", text: "c) Bộ công thương" },
+              { key: "d", text: "d) Ủy ban nhân dân cấp tỉnh" }
+            ],
+            answer: "b",
+            explanation: "Trung tâm trọng tài được thành lập khi có ít nhất năm sáng lập viên là công dân Việt Nam có đủ điều kiện là Trọng tài viên quy định tại Điều 20 của Luật Trọng tài  thương mại 2010 đề nghị thành lập và được Bộ trưởng Bộ Tư pháp cấp Giấy phép thành lập."
+          },
+          {
+            num: 34,
+            q: "Câu 34: Mỗi trung tâm trọng tài thương mai phải có ít nhất bao nhiêu trọng tài viên là sáng lập viên:",
+            options: [
+              { key: "a", text: "a) 5 trọng tài viên" },
+              { key: "b", text: "b) 3 trọng tài viên" },
+              { key: "c", text: "c) 7 trọng tài viên" },
+              { key: "d", text: "d) 10 trọng tài viên" }
+            ],
+            answer: "a",
+            explanation: "Trung tâm trọng tài được thành lập khi có ít nhất năm sáng lập viên là công dân Việt Nam có đủ điều kiện là Trọng tài viên quy định tại Điều 20 của Luật Trọng tài  thương mại 2010 đề nghị thành lập và được Bộ trưởng Bộ Tư pháp cấp Giấy phép thành lập."
+          },
+          {
+            num: 35,
+            q: "Câu 35: Thế nào là tham nhũng?",
+            options: [
+              { key: "a", text: "a) Tham nhũng là hành vi cửa quyền, hách dịch, đòi hỏi, gây khó khăn, phiên hà của người có chức vụ, quyền hạn trong khi thực hiện nhiệm vụ, công vụ." },
+              { key: "b", text: "b) Tham nhũng là hành vi của người có chức vụ, quyền hạn đã lợi dụng chức vụ, quyền hạn đó vì vụ lợi." },
+              { key: "c", text: "c) Tham nhũng là hành vi lợi dụng chức vụ, quyền hạn để vụ lợi." },
+              { key: "d", text: "d) Tham nhũng là hành vi của cán bộ, công chức nhà nước đã lợi dụng chức vụ, quyền hạn đó vì vụ lợi" }
+            ],
+            answer: "b",
+            explanation: ""
+          },
+          {
+            num: 36,
+            q: "Câu 36: Theo Luật Phòng, chống tham nhũng hiện hành, người ban hành kết luận xác minh tài sản, thu nhập phải chịu trách nhiệm về điều gì?",
+            options: [
+              { key: "a", text: "a) Cả hai câu đều đúng." },
+              { key: "b", text: "b) Tính khách quan của Kết luận xác minh" },
+              { key: "c", text: "c) Tính trung thực của kết luận xác minh" },
+              { key: "d", text: "d) Cả hai câu đều sai" }
+            ],
+            answer: "a",
+            explanation: ""
+          },
+          {
+            num: 37,
+            q: "Câu 37: Thỏa ước lao động tập thể có thời hạn tối đa bao là bao nhiêu năm?",
+            options: [
+              { key: "a", text: "a) 03 năm" },
+              { key: "b", text: "b) 02 năm" },
+              { key: "c", text: "c) 01 năm" },
+              { key: "d", text: "d) 05 năm" }
+            ],
+            answer: "a",
+            explanation: ""
+          },
+          {
+            num: 38,
+            q: "Câu 38: Ông S ký hợp đồng lao động có thời hạn 24 tháng với Công ty may Đông Kinh (HĐLĐ). Do ông S liên tục không hoàn thành nhiệm vụ theo HĐLĐ nên Công ty muốn  đơn phương chấm dứt HĐLĐ với ông. Theo Bộ luật Lao động 2019, Công ty phải báo trước cho ông S vào:",
+            options: [
+              { key: "a", text: "a) Ít nhất 03 ngày" },
+              { key: "b", text: "b) Ít nhất 45 ngày" },
+              { key: "c", text: "c) Ít nhất 20 ngày" },
+              { key: "d", text: "d) Ít nhất 30 ngày" }
+            ],
+            answer: "d",
+            explanation: "Điều 37 Luật Lao động năm 2012 quy định về Quyền đơn phương chấm dứt hợp đồng lao động của người lao động thông báo trước ít nhất 45 ngày"
+          },
+          {
+            num: 39,
+            q: "Câu 39: Hành vi thương mại là:",
+            options: [
+              { key: "a", text: "a) Là hoạt động nhằm mục đích sinh lợi" },
+              { key: "b", text: "b) Hành vi thương mại được thực hiện trên thị trường và nhằm mục đích sinh lợi" },
+              { key: "c", text: "c) Hành vi thương mại là hành vi mang tính chất nghề nghiệp" },
+              { key: "d", text: "d) Phải đầy đủ các yếu tố trên." }
+            ],
+            answer: "d",
+            explanation: "Thương mại là hành vi mang tính nghề nghiệp, thực hiện trên thị trường nhằm mục đích sinh lợi."
+          },
+          {
+            num: 40,
+            q: "Câu 40: Thời điểm giao kết hợp đồng mua bán hàng hóa:",
+            options: [
+              { key: "a", text: "a) Là thời điểm bên đề nghị giao kết đưa ra lời đề nghị" },
+              { key: "b", text: "b) Là thời điểm bên được đề nghị giao kết trả lời bên đề nghị giao kết" },
+              { key: "c", text: "c) Là thời điểm các bên đạt được sự thỏa thuận;" },
+              { key: "d", text: "d) Là thời điểm các bên được đề nghị giao kết hứa sẽ xem xét lời đề nghị." }
+            ],
+            answer: "c",
+            explanation: "Hợp đồng mua bán hàng hóa là hợp đồng ưng thuận tức là nó được coi là giao kết tại thời điểm các bên thỏa thuận xong các điều khoản cơ bản."
+          },
+          {
+            num: 41,
+            q: "Câu 41: Căn cứ xác định trách nhiệm vật chất khi thực hiện hợp đồng:",
+            options: [
+              { key: "a", text: "a) Có hành vi vi phạm hợp đồng có thiệt hại thực tế phát sinh;" },
+              { key: "b", text: "b) Có mối quan hệ nhân quả giữa hành vi vi phạm HĐ và thiệt hại thực tế" },
+              { key: "c", text: "c) Có lỗi của bên vi phạm hợp đồng" },
+              { key: "d", text: "d) Phải có tất cả các yếu tố trên" }
+            ],
+            answer: "d",
+            explanation: "Việc áp dụng trách nhiệm vật chất đối với người lao động cần phải có 4 căn cứ. Có hành vi vi phạm kỉ luật. Có thiệt hại về tài sản cho người sử dụng lao động. Có quan hệ nhân quả giữa hành vi vi phạm và thiệt hại xảy ra. Có lỗi của người vi phạm."
+          },
+          {
+            num: 42,
+            q: "Câu 42: Mức phạt tối đa đối với một vi phạm hoặc tổng mức phạt đối với nhiều vi phạm  HĐ trên giá trị phần vi phạm:",
+            options: [
+              { key: "a", text: "a) Không quá 8%." },
+              { key: "b", text: "b) Không quá 10%" },
+              { key: "c", text: "c) Không giới hạn" },
+              { key: "d", text: "d) Tất cả đều sai" }
+            ],
+            answer: "a",
+            explanation: "Điều 301 Luật thương mại 2005, MỨC phạt đối với vi phạm nghĩa vụ hợp đồng hoặc tổng mức phạt đối với nhiều vi phạm do các bên thỏa thuận trong hợp đồng, nhưng không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm, trừ trường hợp quy định tại Điều 266 của Luật này."
+          },
+          {
+            num: 43,
+            q: "Câu 43: Trách nhiệm vô hạn của chủ thể kinh doanh được hiểu là:",
+            options: [
+              { key: "a", text: "a. Tính không có giới hạn nghĩa vụ trả nợ" },
+              { key: "b", text: "b. Không xác định được giới hạn của nghĩa vụ trả nợ" },
+              { key: "c", text: "c. Là ranh giới của nghĩa vụ trả nợ" },
+              { key: "d", text: "d. Tất cả đều sai" }
+            ],
+            answer: "a",
+            explanation: "Xem lại lý thuyết về trách nhiệm vô hạn"
+          },
+          {
+            num: 44,
+            q: "Câu 44: T làm việc cho một công ty Cổ phần. Công ty giao cho T một máy tính để bàn tại công ty để phục vụ công ty để phục vụ công việc. Tìm phương án đúng:",
+            options: [
+              { key: "a", text: "a. T chỉ có quyền sử dụng máy tính" },
+              { key: "b", text: "b. T có quyền sở hữu và sử dụng máy tính" },
+              { key: "c", text: "c. Cả a,b đều đúng" },
+              { key: "d", text: "d. Cả a,b đều sai" }
+            ],
+            answer: "a",
+            explanation: "Điều 191 Luật dân sự 2015 Quyền sử dụng của người không phải là chủ sở hữu: người không phải là chủ sở hữu được sử dụng tài sản theo thỏa thuận với chủ sở hữu hoặc theo quy định của pháp luật."
+          },
+          {
+            num: 45,
+            q: "Câu 45: Thương lượng khi có tranh chấp trong kinh doanh TM là phương thức:",
+            options: [
+              { key: "a", text: "a) Các bên cùng nhau bàn bạc, tự dàn xếp... mà không cần có sự tham gia của bên thứ ba" },
+              { key: "b", text: "b) Do một bên đưa ra yêu cầu" },
+              { key: "c", text: "c) Cả hai bên cùng đưa ra yêu cầu giải quyết" },
+              { key: "d", text: "d) Nhờ người khác giải quyết" }
+            ],
+            answer: "a",
+            explanation: "Thương lượng là phương thức giải quyết tranh chấp thông qua việc các bên  tranh chấp cùng nhau bàn bạc, tự dàn xếp, tháo gỡ những bất đồng phát sinh để loại bỏ tranh chấp mà không cần có sự trợ giúp hay phán quyết của bất kỳ bên thứ ba nào"
+          },
+          {
+            num: 46,
+            q: "Câu 46: Giải quyết tranh chấp bằng Tòa án là phương thức",
+            options: [
+              { key: "a", text: "a) Do Tòa án giải quyết." },
+              { key: "b", text: "b) Có tính cưỡng chế cao." },
+              { key: "c", text: "c) Bản án, quyết định sơ thẩm có thể bị kháng cáo, kháng nghị" },
+              { key: "d", text: "d) Tất cả đều đúng" }
+            ],
+            answer: "d",
+            explanation: ""
+          },
+          {
+            num: 47,
+            q: "Câu 47: Các biện pháp bảo đảm hợp đồng",
+            options: [
+              { key: "a", text: "a) Bảo lãnh, thế chấp, tín chấp;" },
+              { key: "b", text: "b) Ký cược, cầm cố, ký quỹ" },
+              { key: "c", text: "c) a và b đều đúng" },
+              { key: "d", text: "d) Tất cả đều sai" }
+            ],
+            answer: "c",
+            explanation: "Bộ luật dân sự năm 2015 đã quy định 9 biện pháp bảo đảm thực hiện hợp đồng bao gồm: cầm cố tài sản, thế chấp tài sản, đặt cọc, kỹ quỹ, bảo lưu quyền sở hữu, tín chấp, ký cược, và cầm giữ tài sản."
+          },
+          {
+            num: 48,
+            q: "Câu 48: Các biện pháp chế tài khi vi phạm hợp đồng :",
+            options: [
+              { key: "a", text: "a) Phạt vi phạm, bồi thường thiệt hại." },
+              { key: "b", text: "b) Hủy bỏ hợp đồng, đình chỉ, buộc thực hiện đúng hợp đồng" },
+              { key: "c", text: "c) Tạm ngưng thực hiện hợp đồng" },
+              { key: "d", text: "d) Tất cả đều đúng" }
+            ],
+            answer: "d",
+            explanation: "Các chế tài được áp dụng do vi phạm hợp đồng: Buộc thực hiện đúng hợp đồng, Phạt vi phạm, Buộc bồi thường thiệt hại, Tạm ngừng thực hiện hợp đồng, Đình chỉ thực hiện hợp đồng, Huỷ bỏ hợp đồng."
+          },
+          {
+            num: 49,
+            q: "Câu 49: Sự khác nhau giữa đình chỉ thực hiện hợp đồng và chế tài huỷ bỏ hợp đồng là:",
+            options: [
+              { key: "a", text: "a) Có hành vi vi phạm hợp đồng;" },
+              { key: "b", text: "b) Một bên vi phạm cơ bản nghĩa vụ hợp đồng" },
+              { key: "c", text: "c) Về hiệu lực của hợp đồng" },
+              { key: "d", text: "d) Tất cả đều đúng" }
+            ],
+            answer: "c",
+            explanation: "Đình chỉ là tạm ngưng hợp đồng còn hủy bỏ là hợp đồng không còn hiệu lực"
+          },
+          {
+            num: 50,
+            q: "Câu 50: Các trường hợp miễn trách nhiệm vật chất khi thực hiện hợp đồng",
+            options: [
+              { key: "a", text: "a) Gặp thiên tai, địch họa hoặc các trường hợp khách quan khác" },
+              { key: "b", text: "b) Phải thi hành lệnh khẩn cấp" },
+              { key: "c", text: "c) Do vi phạm của bên kia" },
+              { key: "d", text: "d) Tất cả a, b, c" }
+            ],
+            answer: "d",
+            explanation: "Điều 294 Luật thương mại 2005."
+          }
+        ]
+      },
+      {
+        id: 'de-3',
+        title: 'Đề 3: Luật Kinh Doanh',
+        shortTitle: 'Đề 3',
+        note: 'Đề 3 đầy đủ 50 câu nguyên văn từ tài liệu',
+        questions: [
+          {
+            num: 1,
+            q: "Câu 1: Tài sản nào sau đây không phải là bất động sản:",
+            options: [
+              { key: "a", text: "a. Những quả xoài chín trên cây" },
+              { key: "b", text: "b. Cửa sổ của căn nhà" },
+              { key: "c", text: "c. Máy điều hòa nhiệt độ đang được sử dụng trong một căn phòng" },
+              { key: "d", text: "d. Quạt để bàn" }
+            ],
+            answer: "d",
+            explanation: "Bất động sản bao gồm đất đai, nhà ở, công trình xây dựng gắn liền với đất đai, kể cả các tài sản gắn liền với nhà ở công trình xây dựng đó. Quạt để bàn không phải là bất động sản."
+          },
+          {
+            num: 2,
+            q: "Câu 2: Công ty A mất khả năng thanh toán các khoản nợ đối với các chủ nợ không có bảo đảm B, trong thời hạn 6 tháng, chủ nợ C, D trong thời hạn 02 tháng kể từ ngày đến hạn thanh toán:",
+            options: [
+              { key: "a", text: "a. Người lao động, công đoàn cơ sở quyền nộp đơn mở thủ tục phá tục phá sản công ty A" },
+              { key: "b", text: "b. Chủ nợ B có quyền nộp đơn mở thủ tục phá sản công ty A" },
+              { key: "c", text: "c. Tất cả đều đúng" },
+              { key: "d", text: "d. Người đại diện theo pháp luật của công ty A có nghĩa vụ nộp đơn mở thủ tục phá sản" }
+            ],
+            answer: "c",
+            explanation: "Phá sản là tình trạng của DN, HTX mất khả năng thanh toán và bị TAND ra quyết định tuyên bố phá sản."
+          },
+          {
+            num: 3,
+            q: "Câu 3: Doanh nghiệp lâm vào phá sản sẽ:",
+            options: [
+              { key: "a", text: "a. Được chủ nợ gia hạn nợ" },
+              { key: "b", text: "b. Phá sản" },
+              { key: "c", text: "c.Được nhà nước hỗ trợ" },
+              { key: "d", text: "d. Phá sản hoặc không phá sản" }
+            ],
+            answer: "d",
+            explanation: ""
+          },
+          {
+            num: 4,
+            q: "Câu 4: Trong doanh nghiệp tư nhân có thuê giám đốc để điều hành hoạt động của doanh nghiệp, thì người đại diện theo pháp luật cũng là:",
+            options: [
+              { key: "a", text: "a) Chủ doanh nghiệp" },
+              { key: "b", text: "b) Chủ tịch hội đồng quản trị" },
+              { key: "c", text: "c) Giám đốc được thuê" },
+              { key: "d", text: "d) Theo điều lệ của Doanh nghiệp" }
+            ],
+            answer: "a",
+            explanation: "Khoản 3 Điều 190 Luật Doanh nghiệp 2020 quy định: Chủ doanh nghiệp tư nhân là người đại diện theo pháp luật, đại diện cho doanh nghiệp tư nhân với tư cách người yêu cầu giải quyết việc dân sự, nguyên đơn, bị đơn, người có quyền lợi, nghĩa vụ liên quan trước Trọng tài, Tòa án, đại diện cho doanh nghiệp tư nhân thực hiện quyền và nghĩa vụ khác theo quy định của pháp luật."
+          },
+          {
+            num: 5,
+            q: "Câu 5: Đối với công việc có tính chất thường xuyên từ 12 tháng trở lên thì người sử dụng lao động phải:",
+            options: [
+              { key: "a", text: "a. Hợp đồng lao động có hạn, hợp đồng không xác định thời hạn" },
+              { key: "b", text: "b. Hợp đồng lao động có thời hạn, hợp đồng theo mùa vụ" },
+              { key: "c", text: "c. Hợp đồng lao động có thời hạn" },
+              { key: "d", text: "d. Hợp đồng không xác định thời hạn" }
+            ],
+            answer: "a",
+            explanation: "Không được giao kết hợp đồng lao động theo mùa vụ hoặc theo một công việc nhất định có thời hạn dưới 12 tháng để làm những công việc có tính chất thường xuyên từ 12 tháng trở lên"
+          },
+          {
+            num: 6,
+            q: "Câu 6: Cuộc họp thứ nhất của hội đồng thành viên trong công ty trách nhiệm hữu hạn một thành viên trở lên chỉ có giá trị khi có sự hiện diện của số thành viên đại diện cho",
+            options: [
+              { key: "a", text: "a) 51% vốn điều lệ" },
+              { key: "b", text: "b) 65% vốn điều lệ" },
+              { key: "c", text: "c) 75% vốn điều lệ" },
+              { key: "d", text: "d) 50% vốn điều lệ" }
+            ],
+            answer: "b",
+            explanation: "Khoản 1 Điều 58 Luật DN 2020, Cuộc họp Hội đồng thành viên được tiến hành khi có số thành viên dự họp sở hữu từ 65% vốn điều lệ trở lên; tỷ lệ cụ thể do Điều lệ công ty quy định."
+          },
+          {
+            num: 7,
+            q: "Câu 7: Người lao động muốn giao kết hợp đồng lao động với người sử dụng lao động có thể:",
+            options: [
+              { key: "a", text: "a. Chứng chỉ học luật lao động" },
+              { key: "b", text: "b. Thử việc" },
+              { key: "c", text: "c. Giao nộp bảng chính bằng cấp cho người sử dụng lao động" },
+              { key: "d", text: "d. Cung cấp thông tin về hoàn cảnh gia đình" }
+            ],
+            answer: "b",
+            explanation: "(Điều 24 BLLĐ năm 2019) khi có thỏa thuận và việc làm thử, người lao động và người sử dụng lao động có thể thỏa thuận về nội dung thử việc ghi trong hợp đồng lao động."
+          },
+          {
+            num: 8,
+            q: "Câu 8: Hậu quả pháp lý của việc dình chỉ hợp đồng.",
+            options: [
+              { key: "a", text: "a) Các bên phải hoàn trả lại cho nhau những gì đã nhận từ việc giao kết hợp đồng đó" },
+              { key: "b", text: "b) Các bên không phải tiếp tục thực hiện hợp đồng và bên đã thực hiện nghĩa vụ có quyền yêu cầu bên kia thực hiện nghĩa vụ đổi ứng" },
+              { key: "c", text: "c) Hợp đồng vẫn còn hiệu lực" },
+              { key: "d", text: "d) Các câu trên đều sai" }
+            ],
+            answer: "b",
+            explanation: "Trường hợp chấm dứt từ thời điểm một bên nhận được thông báo đình chỉ. Các bên không phải tiếp tục thực hiện nghĩa vụ hợp đồng. Bên đã thực hiện nghĩa vụ có quyền yêu cầu bên kia thanh toán hoặc thực hiện nghĩa vụ đối ứng"
+          },
+          {
+            num: 9,
+            q: "Câu 9: Vi phạm pháp luật là:",
+            options: [
+              { key: "a", text: "a. Hành vi" },
+              { key: "b", text: "b. Có lỗi" },
+              { key: "c", text: "c. Trái pháp luật" },
+              { key: "d", text: "d. Tất cả đều đúng" }
+            ],
+            answer: "d",
+            explanation: "Vi phạm pháp luật là hành vi trái pháp luật, có lỗi, do chủ thể có năng lực trách nhiệm pháp lí thực hiện, xâm hại các quan hệ xã hội được pháp luật bảo vệ."
+          },
+          {
+            num: 10,
+            q: "Câu 10: Chính phủ là cơ quan.",
+            options: [
+              { key: "a", text: "a. Do Đảng CSVN lập ra" },
+              { key: "b", text: "b. Do Chủ tịch nước bổ nhiệm" },
+              { key: "c", text: "c. Do cử tri trực tiếp bầu ra" },
+              { key: "d", text: "d. Cả a,b,c đều sai" }
+            ],
+            answer: "d",
+            explanation: ""
+          },
+          {
+            num: 11,
+            q: "Câu 11: Quốc hội là:",
+            options: [
+              { key: "a", text: "a. Cơ quan do cử tri bầu ra trực tiếp" },
+              { key: "b", text: "b. Thực hiện quyền lập pháp" },
+              { key: "c", text: "c. Lập ra Chính phủ" },
+              { key: "d", text: "d. Cả a,b,c đều đúng" }
+            ],
+            answer: "d",
+            explanation: ""
+          },
+          {
+            num: 12,
+            q: "Câu 12: Công ty A chào hàng tới công ty bán một lô hàng X trị giá 3 tỷ đồng. Công ty B trả lời đồng ý mua lô hàng với giá 2,9 tỷ đồng:",
+            options: [
+              { key: "a", text: "a. Hợp đồng có hiệu lực khi công ty A đồng ý" },
+              { key: "b", text: "b. Công ty B là bên đề nghị giao kết hợp đồng" },
+              { key: "c", text: "c. Cả a,b đều đúng" },
+              { key: "d", text: "d. Cả a,b đều sai" }
+            ],
+            answer: "c",
+            explanation: "có sự thỏa thuận giữa 2 bên"
+          },
+          {
+            num: 13,
+            q: "Câu 13: Cổ phần được chia thành:",
+            options: [
+              { key: "a", text: "a) 2 loại: cổ phần phổ thông và cổ phần ưu đãi" },
+              { key: "b", text: "b) 3 loại: cổ phần phổ thông, cổ phần ưu đãi và cổ cổ phần chuyển đổi" },
+              { key: "c", text: "c) 4 loại: cổ phần phổ thông, cổ phần ưu đãi và cổ cổ phần chuyển đổi và cổ phần khác" },
+              { key: "d", text: "d) Cổ phần có ghi danh và cổ phần không ghi danh" }
+            ],
+            answer: "a",
+            explanation: "xem lại lý thuyết công ty cổ phần, Điều 114 Luật DN 2020"
+          },
+          {
+            num: 14,
+            q: "Câu 14: Ông C nói với nhân viên của mình đúng về phương thức giải quyết tranh chấp trong kinh doanh khi:",
+            options: [
+              { key: "a", text: "a. Hòa giải không giải quyết được tranh chấp" },
+              { key: "b", text: "b. Chỉ có phán quyết của tòa án là chắc ăn nhất" },
+              { key: "c", text: "c. Trọng tài thương mại là hay nhất" },
+              { key: "d", text: "d. Không có phương thức giải quyết tranh chấp nào là tối ưu nhất" }
+            ],
+            answer: "d",
+            explanation: "Chọn đáp án phù hợp nhất"
+          },
+          {
+            num: 15,
+            q: "Câu 15: Đầu tư dưới hình thức hợp đồng BCC, BOT, BTO, BT là hình thức đầu tư:",
+            options: [
+              { key: "a", text: "a) Trực tiếp" },
+              { key: "b", text: "b) Gián tiếp" },
+              { key: "c", text: "c) Vừa trực tiếp, vừa gián tiếp" },
+              { key: "d", text: "d) Có vốn từ nước ngoài" }
+            ],
+            answer: "a",
+            explanation: ""
+          },
+          {
+            num: 16,
+            q: "Câu 16: Khi phân chia tài sản của doanh nghiệp bị tuyên bố phá sản, thứ tự ưu tiên sẽ được áp dụng.",
+            options: [
+              { key: "a", text: "a. Người lao động, phí phá sản, thuế nhà nước" },
+              { key: "b", text: "b. Phí phá sản, người lao động, chủ nợ có bảo đảm" },
+              { key: "c", text: "c. Phí phá sản, người lao động, chủ nợ có đảm bảo" },
+              { key: "d", text: "d. Cả a,b,c đều sai" }
+            ],
+            answer: "d",
+            explanation: "xem lại thứ tự phân chia tài sản của doanh nghiệp phá sản (Chương 7)"
+          },
+          {
+            num: 17,
+            q: "Câu 17: Cơ quan nào sau đây có quyền ban hành các đạo luật:",
+            options: [
+              { key: "a", text: "a. Tòa án Nhân dân tối cao" },
+              { key: "b", text: "b. Viện kiểm soát nhân dân tối cao" },
+              { key: "c", text: "c. Chính phủ" },
+              { key: "d", text: "d. Quốc hội" }
+            ],
+            answer: "d",
+            explanation: "Đạo luật là một văn bản pháp luật được bản hành bởi cơ quan lập pháp (Quốc hội, Nghị viện)"
+          },
+          {
+            num: 18,
+            q: "Câu 18: Công ty X giao hàng chậm và không đảm bảo số lượng như trong hợp đồng với công ty Y gây thiệt hại 500tr đồng:",
+            options: [
+              { key: "a", text: "a. Công ty X phải chịu phạt hợp đồng" },
+              { key: "b", text: "b. Công ty Y được quyền hủy hợp đồng" },
+              { key: "c", text: "c. Công ty X phải bồi thường thiệt hại" },
+              { key: "d", text: "d. Cả a,b,c đều đúng" }
+            ],
+            answer: "c",
+            explanation: "Điều 419 Bộ luật dân sự 2015"
+          },
+          {
+            num: 19,
+            q: "Câu 19: Viện kiểm sát là cơ quan có chức năng:",
+            options: [
+              { key: "a", text: "a. Lập pháp" },
+              { key: "b", text: "b. Thanh tra" },
+              { key: "c", text: "c. Tư pháp" },
+              { key: "d", text: "d. Cả a,b,c đều sai" }
+            ],
+            answer: "c",
+            explanation: "Viện kiểm sát và toà án là hai cơ quan thuộc nhánh Tư pháp trong bộ máy nhà nước (Lập pháp, Hành pháp, Tư pháp), Theo khoản 1 điều 107, Hiến pháp 2013: VKS nhân dân thực hành quyền công tố, kiểm sát hoạt động tư pháp"
+          },
+          {
+            num: 20,
+            q: "Câu 20: Hợp đồng vô hiệu thì:",
+            options: [
+              { key: "a", text: "a. Các thỏa thuận không có giá trị ràng buộc các bên" },
+              { key: "b", text: "b. Nếu đã thực hiện thì phải hoàn trả cho nhau những gì đã nhận" },
+              { key: "c", text: "c. Nếu vô hiệu một phần thì phần còn lại vẫn phải thực hiện" },
+              { key: "d", text: "d. Cả a,b,c đều đúng" }
+            ],
+            answer: "d",
+            explanation: "Điều 131 Bộ luật Dân sự 2015"
+          },
+          {
+            num: 21,
+            q: "Câu 21: Biện pháp bảo đảm thực hiện hợp đồng:",
+            options: [
+              { key: "a", text: "a. Giảm bớt rủi ro cho bên quyền" },
+              { key: "b", text: "b. Tăng cường trách nhiệm và bảo đảm việc thực thi nghĩa vụ của bên có nghĩa vụ vi phạm nghĩa vụng" },
+              { key: "c", text: "c. Cả a,b đều đúng" },
+              { key: "d", text: "d. Cả a,b đều sai" }
+            ],
+            answer: "c",
+            explanation: ""
+          },
+          {
+            num: 22,
+            q: "Câu 22: Thỏa thuận mua bán giữa công ty A và công ty B chỉ được coi là hợp đồng khi:",
+            options: [
+              { key: "a", text: "a. Chủ thể có thẩm quyền" },
+              { key: "b", text: "b. Tự nguyện, hợp tác, trung thực và ngay thẳng" },
+              { key: "c", text: "c. Nội dung thỏa thuận không vi phạm đạo đức và pháp luật" },
+              { key: "d", text: "d. Cả a,b,c đều đúng" }
+            ],
+            answer: "d",
+            explanation: ""
+          },
+          {
+            num: 23,
+            q: "Câu 23: Nếu có thành viên của công ty TNHH 2 thành viên không góp đủ số vốn theo cam kết thì",
+            options: [
+              { key: "a", text: "a. Phần vốn chưa góp đủ của thành viên được chào bán theo quyết định của HDTV" },
+              { key: "b", text: "b. Yêu cầu công ty trả lại mình số vốn đã góp" },
+              { key: "c", text: "c. Thành viên không góp đủ vốn có quyền chuyển nhượng quyền góp vốn cho người khác" },
+              { key: "d", text: "d. Cả a,b,c đều đúng" }
+            ],
+            answer: "a",
+            explanation: "Sau thời hạn quy định mà vẫn có thành viên chưa góp hoặc chưa góp đủ số vốn đã cam kết thì phần vốn chưa góp đủ của thành viên được chào bán theo quyết định  của HĐTV"
+          },
+          {
+            num: 24,
+            q: "Câu 24: Luật nào sau đây điều chỉnh quan hệ hợp đồng mua bán hàng hóa thông thường.",
+            options: [
+              { key: "a", text: "a. Luật thương mại" },
+              { key: "b", text: "b. Luật kinh doanh bất động sản" },
+              { key: "c", text: "c. Luật chứng khoán" },
+              { key: "d", text: "d. Luật hợp đồng mua bán" }
+            ],
+            answer: "a",
+            explanation: ""
+          },
+          {
+            num: 25,
+            q: "Câu 25: Hội đồng quản trị trong Công ty cổ phần có quyền quyết định về việc phát hành.",
+            options: [
+              { key: "a", text: "a) Cổ phiếu" },
+              { key: "b", text: "b) Trái phiếu" },
+              { key: "c", text: "c) Hối phiếu" },
+              { key: "d", text: "d) Lệnh phiếu" }
+            ],
+            answer: "b",
+            explanation: "Xem lại lý thuyết Công ty cổ phần, HĐQT có vai trò và vị trí quan trọng, bao gồm việc quyết định giá bán cổ phần và trái phiếu của công ty."
+          },
+          {
+            num: 26,
+            q: "Câu 26: Chủ thể vi phạm hình sự tối thiểu đủ:",
+            options: [
+              { key: "a", text: "a. Từ đủ 16 tuổi" },
+              { key: "b", text: "b. Từ đủ 14 tuổi" },
+              { key: "c", text: "c. Từ đủ 18 tuổi" },
+              { key: "d", text: "d. Từ đủ 15 tuổi" }
+            ],
+            answer: "b",
+            explanation: "Người từ đủ 16 tuổi trở lên phải chịu trách nhiệm hình sự về mọi tội phạm, trừ những tội phạm mà Bộ luật này có quy định khác. Người từ đủ 14 tuổi trở lên, nhưng chưa đủ 16 tuổi chi phải chịu trách nhiệm hình sự về tội giết người, tội cố ý gây thương tích hoặc gây tổn hại cho sức khỏe của người khác."
+          },
+          {
+            num: 27,
+            q: "Câu 27: Những người nào sau đây không có quyền thành lập hay quản lý công ty Cổ phần Hưng Phát kinh doanh dầu ăn:",
+            options: [
+              { key: "a", text: "a. Bạn E mới 16 tuổi" },
+              { key: "b", text: "b. Chị M là công chức ngành thuế" },
+              { key: "c", text: "c. Anh H là chủ doanh nghiệp tư nhân" },
+              { key: "d", text: "d. Cả a,b,c đều không có quyền thành lập hay quản lý công ty" }
+            ],
+            answer: "d",
+            explanation: "Người chưa thành niên, người quản lý doanh nghiệp và cán bộ, lãnh đạo trong cơ quan nhà nước không được thành lập và quản lý doanh nghiệp"
+          },
+          {
+            num: 28,
+            q: "Câu 28: Chủ thể vi phạm pháp luật là:",
+            options: [
+              { key: "a", text: "a. Chủ thể có năng lực pháp luật" },
+              { key: "b", text: "b. Mọi cá nhân trong xã hội" },
+              { key: "c", text: "c. Chủ thể có năng lực hành vi" },
+              { key: "d", text: "d. Cả a,b,c đều đúng" }
+            ],
+            answer: "c",
+            explanation: ""
+          },
+          {
+            num: 29,
+            q: "Câu 29: Ông X là công chức nhà nước nhưng lại thành lập công ty TNHH 1TV là vi phạm:",
+            options: [
+              { key: "a", text: "a. Kỉ luật" },
+              { key: "b", text: "b. Hình sự" },
+              { key: "c", text: "c. Hành chính" },
+              { key: "d", text: "d. Trách nhiệm công chức" }
+            ],
+            answer: "a",
+            explanation: "Công chức nhà nước từ thành lập doanh nghiệp là vi phạm kỉ luật, vi vi phạm quy định, quy chế chung."
+          },
+          {
+            num: 30,
+            q: "Câu 30: Vốn điều lệ của công ty:",
+            options: [
+              { key: "a", text: "a) Phải lớn hơn vốn pháp định" },
+              { key: "b", text: "b) Phải bằng vốn pháp định" },
+              { key: "c", text: "c) Phải nhỏ hơn vốn pháp định" },
+              { key: "d", text: "d) Câu c là câu trả lời sai" }
+            ],
+            answer: "d",
+            explanation: "Vốn điều lệ của công ty phải lớn hơn hoặc bằng vốn pháp định"
+          },
+          {
+            num: 31,
+            q: "Câu 31: Trường hợp nào sau đây thì Tòa án hủy bỏ quyết định của Trọng tài thương mại:",
+            options: [
+              { key: "a", text: "a) Thành phần Hội đồng trọng tài thương mại được lập không đúng quy định của pháp luật" },
+              { key: "b", text: "b) Trọng tài thương mai không tổ chức hòa giải cho các bên" },
+              { key: "c", text: "c) Quyết định của trọng tài thương mại là quá nặng cho bên thua kiện" },
+              { key: "d", text: "d) Quyết định của trọng tài thương mại không công bố cho các bên ngay tại phiên họp giải quyết tranh chấp" }
+            ],
+            answer: "a",
+            explanation: "Lý thuyết về trọng tài thương mại"
+          },
+          {
+            num: 32,
+            q: "Câu 32: Chủ sở hữu công ty trách nhiệm hữu hạn một thành viên Hưng Thịnh chuyển nhượng một phần vốn của mình thì công ty thành",
+            options: [
+              { key: "a", text: "a. Công ty liên doanh" },
+              { key: "b", text: "b. Công ty TNHH hai thành viên" },
+              { key: "c", text: "c. Công ty TNNH một thành viên" },
+              { key: "d", text: "d. Cả a,b,c đều sai" }
+            ],
+            answer: "b",
+            explanation: "xem lại lý thuyết về Cty TNHH 1 TV nếu chủ sở hữu chi chuyển nhượng một phần vốn góp thì lúc này công ty sẽ có hai chủ sở hữu trở lên. Công ty TNHH một thành viên phải làm thủ tục chuyển đổi thành loại hình công ty. Doanh nghiệp có thể chuyển đổi thành công ty TNHH hai thành viên trở lên/công ty hợp danh/công ty cổ phần."
+          },
+          {
+            num: 33,
+            q: "Câu 33: Ai là chủ sở hữu công ty TNHH 2 thành viên:",
+            options: [
+              { key: "a", text: "a. Ban kiểm soát" },
+              { key: "b", text: "b. Giám đốc" },
+              { key: "c", text: "c. Hội đồng thành viên" },
+              { key: "d", text: "d. Cả a,b,c đều đúng" }
+            ],
+            answer: "c",
+            explanation: "Hội đồng thành viên là chủ sở hữu công ty TNHH 2 TV"
+          },
+          {
+            num: 34,
+            q: "Câu 34: Tìm phương án SAI:",
+            options: [
+              { key: "a", text: "a. Bên bị thiệt hại do hành vi vi phạm nghĩa vụ của bên kia được bồi thường" },
+              { key: "b", text: "b. Một bên có quyền đơn phương chấm dứt thực hiện hợp đồng và không phải bồi thường thiệt hại khi bên kia vi phạm nghiêm trọng nghĩa vụ HĐ" },
+              { key: "c", text: "c. Một bên có quyền hủy bỏ HĐ và không phải bồi thường thiệt hại khi bên kia vi phạm nghĩa vụ HĐ" },
+              { key: "d", text: "d. Trường hợp một bên có thông tin ảnh hưởng đến việc chấp nhận giao kết HĐ của bên kia thì phải thông báo cho bên kia biết" }
+            ],
+            answer: "c",
+            explanation: "Một bên có quyền đơn phương chấm dứt thực hiện hợp đồng và không phải bồi thường thiệt hại khi bên kia vi phạm nghiêm trọng nghĩa vụ trong hợp đồng hoặc các bên có thỏa thuận hoặc pháp luật có quy định. (Điều 428 Bộ luật dân sự 2015)"
+          },
+          {
+            num: 35,
+            q: "Câu 35: Hợp tác xác bị buộc phải giải thể trong trường hợp sau:",
+            options: [
+              { key: "a", text: "a) Trong thời hạn 12 tháng kể từ ngày được cấp giầy chứng nhận đăng ký kinh doanh mà HTX không tiến hành hoạt động" },
+              { key: "b", text: "b) Trong thời hạn 18 tháng mà không triệu tập được đại hội xã viên thường kỳ mà không có lý do chính đáng" },
+              { key: "c", text: "c) Cả 2 đều đúng" },
+              { key: "d", text: "d) Cả 2 đều sai" }
+            ],
+            answer: "c",
+            explanation: "Cả 2 đều nằm trong thủ tục Giải thể bắt buộc của Hợp tác xã"
+          },
+          {
+            num: 36,
+            q: "Câu 36: Đối tượng nào sau đây không có quyền sở hữu cổ phần ưu đãi biểu quyết:",
+            options: [
+              { key: "a", text: "a. Công ty TNHH Nhà nước một thành viên Z là tổ chức được chính phủ ủy O quyền sở hữu cổ phần ưu đãi biểu quyết của chủ sở hữu Nhà nước tại công ty cổ phần Z" },
+              { key: "b", text: "b. Ông M là một cá nhân tham gia mua cổ phiếu của công ty cổ phần sau 5 năm kể từ ngày công ty được cấp giấy chứng nhận đăng ký doanh nghiệp" },
+              { key: "c", text: "c. Ông B là cổ đông sáng lập" },
+              { key: "d", text: "d. Cả a, b, c đều sai" }
+            ],
+            answer: "b",
+            explanation: "Khoản 1 điều 116 Luật DN 2020 Chỉ có tổ chức được Chính phủ ủy quyền và cổ đông sáng lập được quyền năm giữ cổ phần ưu đãi biểu quyết."
+          },
+          {
+            num: 37,
+            q: "Câu 37: Công ty TNHH X do 3 cá nhân góp vốn thành lập vào tháng 9/2016 trong đó A góp tiền mặt 500 triệu đồng và 1 xe tải, B góp 1 sổ tiết kiệm 1 tỷ đồng và 20 lượng vào SJC, C góp căn nhà xưởng. Những tài sản nào không phải định giá tài sản góp vốn khi thành lập DN:",
+            options: [
+              { key: "a", text: "a. Vàng" },
+              { key: "b", text: "b. Xe tải" },
+              { key: "c", text: "c. Nhà xưởng" },
+              { key: "d", text: "d. Sổ tiết kiệm" }
+            ],
+            answer: "a",
+            explanation: "Những tài sản không cần phải định giá bao gồm: tiền Việt Nam, ngoại tệ tự do chuyển đổi, vàng"
+          },
+          {
+            num: 38,
+            q: "Câu 38: Nhận định nào sau đây là đúng:",
+            options: [
+              { key: "a", text: "a.Ký kết bằng email cũng là hình thức tương đương văn bản trong quan hệ hợp đồng" },
+              { key: "b", text: "b.Tài sản cầm cố chỉ có thể là động sản" },
+              { key: "c", text: "c.Vi phạm nguyên tắc tự nguyện thì hợp đồng không bị vô hiệu" },
+              { key: "d", text: "d.Luật thương mại chỉ điều chỉnh quan hệ hoạt động giữa pháp nhân với pháp nhân" }
+            ],
+            answer: "a",
+            explanation: ""
+          },
+          {
+            num: 39,
+            q: "Câu 39: Công ty CP X được thành lập vào tháng 10/2015, kinh doanh lĩnh vực BĐS có vốn pháp định 20 tỷ đồng, vốn điều lệ cty là 120 tỷ đồng; như vậy vào thời điểm hiện tại:",
+            options: [
+              { key: "a", text: "a. 120 tỷ đồng là tổng giá trị số CP đã phát hành của cty X" },
+              { key: "b", text: "b. 20 tỷ đồng là tổng giá trị số CP đã phát hành của cty X" },
+              { key: "c", text: "c. 20 tỷ đồng là tổng mệnh giá số cp đã bán của cty X" },
+              { key: "d", text: "d. 120 tỷ đồng là tổng mệnh giá số CP đã bán của cty X" }
+            ],
+            answer: "d",
+            explanation: "Khoản 34 Điều 4 Luật DN 2020, vốn điều lệ là tổng giá trị mệnh giá cổ phần đã bản hoặc đã được đăng ký mua khi thành lập doanh nghiệp đối với công ty cổ phần."
+          },
+          {
+            num: 40,
+            q: "Câu 40: Cơ cấu tổ chức quản lý của công ty TNHH một thành viên mà chủ sỡ hữu là tổ chức gồm:",
+            options: [
+              { key: "a", text: "a) Hội đồng thành viên, Giám đốc, Tổng Giám đốc" },
+              { key: "b", text: "b) Chủ tịch công ty, Giám đốc, Tổng Giám đốc" },
+              { key: "c", text: "c) Cả 2 câu trên đều sai" },
+              { key: "d", text: "d) Cả 2 câu trên đều đúng" }
+            ],
+            answer: "d",
+            explanation: "Căn cứ Luật Doanh nghiệp 2020, Điều 79. 1. Công ty trách nhiệm hữu hạn một thành viên do tổ chức làm chủ sở hữu được tổ chức quản lý và hoạt động theo một trong hai mô hình sau đây: a) Chủ tịch công ty, Giám đốc hoặc Tổng giám đốc; b) Hội đồng thành viên, Giám đốc hoặc Tổng giám đốc."
+          },
+          {
+            num: 41,
+            q: "Câu 41: Hợp đồng, giao dịch của công ty TNHH MTV với những người sau đây phải được HĐTV hoặc Chủ tịch công ty, giám đốc và kiểm soát viên xem xét:",
+            options: [
+              { key: "a", text: "a. Chủ sở hữu công ty người có liên quan của chủ sở hữu công ty" },
+              { key: "b", text: "b. Thành viên HĐTV, GĐ hoặc tổng GĐ và kiểm soát viên" },
+              { key: "c", text: "c. Anh, chị, em của thành viên HĐTV, GĐ hoặc tổng GĐ và kiểm soát viên" },
+              { key: "d", text: "d. Cả a, b, c đều đúng" }
+            ],
+            answer: "d",
+            explanation: "Khoản 1, điều 86 Luật DN 2020"
+          },
+          {
+            num: 42,
+            q: "Câu 42: Anh Y đào được trong vườn nhà mình một hũ vàng nặng 3kg không biết ai là chủ sở hữu vào tháng 2/2017, anh này báo cho UBND xã biết thông tin này, vậy anh Y  sẽ:",
+            options: [
+              { key: "a", text: "a. Nộp toàn bộ hũ vàng cho cơ quan có thẩm quyền, được thưởng một khoản tiền thưởng theo quy định" },
+              { key: "b", text: "b. Được công nhận chủ sở hữu nửa hũ vàng, nửa hũ vàng còn lại thuộc Nhà nước" },
+              { key: "c", text: "c. Được công công nhận chủ sỡ hữu hũ vàng 3kg" },
+              { key: "d", text: "d. Báo cho cơ quan có thẩm quyền thì được nhận 10 tháng lương cơ sở do Nhà nước quy định, cộng thêm với 50% giá trị phần vượt quả 10 tháng lương cơ sở, phần giá  trị còn lại thuộc về nhà nước." }
+            ],
+            answer: "d",
+            explanation: "Khoản 2 điều 229 Luật dân sự 2015"
+          },
+          {
+            num: 43,
+            q: "Câu 43: Việc ngừng thanh toán tiền mua hàng trong hợp đồng mua bán hàng hóa khi?",
+            options: [
+              { key: "a", text: "a. Bên mua có bằng chứng về việc hàng hóa đang là đối tượng bị tranh chấp và việc tranh chấp vẫn chưa được giải quyết" },
+              { key: "b", text: "b. Bên mua có bằng chứng về việc bên bán lừa dối" },
+              { key: "c", text: "c. Bên mua có bằng chứng về việc bên bản đã giao hàng không phù hợp với hợp đồng mà chưa khắc phục được" },
+              { key: "d", text: "d. Cả a, b, c đều đúng" }
+            ],
+            answer: "d",
+            explanation: "Điều 57 luật Thương mại 2005"
+          },
+          {
+            num: 44,
+            q: "Câu 44: Hòa giải khi có tranh chấp trong kinh doanh TM là phương thức:",
+            options: [
+              { key: "a", text: "a) Khi chưa xảy ra vi phạm;" },
+              { key: "b", text: "b) Do bên thứ ba đứng ra làm trung gian giải quyết." },
+              { key: "c", text: "c) Bắt buộc phải thực hiện khi có T/C xảy ra." },
+              { key: "d", text: "d) Là cách giải quyết duy nhất đúng" }
+            ],
+            answer: "b",
+            explanation: "Hòa giải thương mại là phương thức giải quyết tranh chấp thương mại do cácbên thỏa thuận và được hòa giải viên thương mại (bên thứ 3) làm trung gian hòa giải hỗ  trợ giải quyết tranh chấp theo quy định."
+          },
+          {
+            num: 45,
+            q: "Câu 45: Công ty M phải ký hoạt động nào sau đây với chị N sau khi đã hết hạn hợp đồng có thời hạn 01 năm:",
+            options: [
+              { key: "a", text: "a. Hợp đồng lao động không thời hạn" },
+              { key: "b", text: "b. Hợp đồng lao động có thời hạn 03 năm" },
+              { key: "c", text: "c. Cả a,b đều đúng" },
+              { key: "d", text: "d. Cả a,b đều sai" }
+            ],
+            answer: "c",
+            explanation: "Khoản 2 điều 20 BLLĐ 2019"
+          },
+          {
+            num: 46,
+            q: "Câu 46: Người lao động phải có nghĩa vụ nào sau đây khi tham gia vào quan hệ lao động:",
+            options: [
+              { key: "a", text: "a. Báo cáo quá trình thực hiện hợp đồng lao động với cơ quan có thẩm quyền" },
+              { key: "b", text: "b. Xuất trình số lượng khi cơ quan có thẩm quyền yêu cầu" },
+              { key: "c", text: "c. Tuân theo sự điều hành hợp pháp của người sử dụng lao động" },
+              { key: "d", text: "d. Cả a,b,c đều đúng" }
+            ],
+            answer: "c",
+            explanation: ""
+          },
+          {
+            num: 47,
+            q: "Câu 47: Hợp đồng lao động giữa anh A và công ty B chấm dứt khi:",
+            options: [
+              { key: "a", text: "a. Anh A giao kết hợp đồng lao động cho công ty khác" },
+              { key: "b", text: "b. Công ty B sáp nhập vào công ty khác" },
+              { key: "c", text: "c. Công ty B chuyển địa điểm kinh doanh" },
+              { key: "d", text: "d. Anh A đơn phương chấm dứt hợp đồng lao động" }
+            ],
+            answer: "d",
+            explanation: "Điều 35 BLLĐ 2019"
+          },
+          {
+            num: 48,
+            q: "Câu 48: Việt Nam không áp dụng nguồn hình thức nào sau đây?",
+            options: [
+              { key: "a", text: "a. Án lệ" },
+              { key: "b", text: "b.Điều răn của Kinh thánh" },
+              { key: "c", text: "c. Văn bản quy phạm pháp luật" },
+              { key: "d", text: "d. Tập quán pháp." }
+            ],
+            answer: "b",
+            explanation: ""
+          },
+          {
+            num: 49,
+            q: "Câu 49: Trứng do gà đẻ ra là:",
+            options: [
+              { key: "a", text: "a. Bất động sản." },
+              { key: "b", text: "b. Lợi tức" },
+              { key: "c", text: "c. Tài sản hình thành trong tương lai." },
+              { key: "d", text: "d.Hoa lợi" }
+            ],
+            answer: "d",
+            explanation: ""
+          },
+          {
+            num: 50,
+            q: "Câu 50: Vốn pháp định là:",
+            options: [
+              { key: "a", text: "a) Mức vốn tối thiểu cần phải có để thành lập doanh nghiệp" },
+              { key: "b", text: "b) Vốn góp của nhà nước vào doanh nghiệp" },
+              { key: "c", text: "c) Vốn do các thành viên góp theo quy định của pháp luật" },
+              { key: "d", text: "d) Cả 3 đều đúng" }
+            ],
+            answer: "a",
+            explanation: "Vốn pháp định là mức vốn tối thiểu phải có để có thể thành lập một doanh nghiệp. Vốn pháp định do Cơ quan có thẩm quyền ấn định, mà nó được xem là có thể thực hiện được dự án khi thành lập doanh nghiệp."
+          }
+        ]
+      },
+      {
+        id: 'de-4',
+        title: 'Đề 4: Luật Kinh Doanh',
+        shortTitle: 'Đề 4',
+        note: 'Đề 4 đầy đủ 50 câu nguyên văn từ tài liệu',
+        questions: [
+          {
+            num: 1,
+            q: "Câu 1: Doanh nghiệp là gì?",
+            options: [
+              { key: "a", text: "A. Là việc kinh doanh có điều kiện" },
+              { key: "b", text: "B. Là tổ chức kinh tế có tên riêng, có tài sản, có trụ sở giao dịch ổn định, được đăng ký kinh doanh theo quy định của pháp luật nhằm mục đích thực hiện các hoạt động kinh doanh" },
+              { key: "c", text: "C. Là những người mời gọi người khác cùng tham gia hoạt động kinh doanh." },
+              { key: "d", text: "D. Là tổ chức bất kỳ nào có hoạt động mua, bán" }
+            ],
+            answer: "b",
+            explanation: "Khoản 10 điều 4 Luật DN 2020"
+          },
+          {
+            num: 2,
+            q: "Câu 2: Hồ sơ đăng ký kinh doanh được xem là hợp lệ:",
+            options: [
+              { key: "a", text: "A. Là hồ sơ có đầy đủ giấy tờ theo quy định của Luật doanh nghiệp, có nội dung được kê khai đầy đủ theo quy định của pháp luật." },
+              { key: "b", text: "B. Tất cả đều đúng" },
+              { key: "c", text: "C. Là hồ sơ có đầy đủ giấy tờ theo quy định của Luật doanh nghiệp nhưng chưa được kê khai đầy đủ nội dung theo quy định;" },
+              { key: "d", text: "D. Là hồ sơ nộp theo đề xuất của bên kia" }
+            ],
+            answer: "a",
+            explanation: "Khoản 20 điều 4 Luật DN 2020"
+          },
+          {
+            num: 3,
+            q: "Câu 3: A muốn thành lập một doanh nghiệp tư nhân bán trà sữa tại đường Đào Duy Từ, Quận Hải A phải đăng ký thành lập hộ kinh doanh này ở?",
+            options: [
+              { key: "a", text: "a. Ủy ban nhân dân Quận 10" },
+              { key: "b", text: "b. Sở Kế hoạch và Đầu tư TP HCM." },
+              { key: "c", text: "c. Phòng Tài chính - kế hoạch Quận 10" },
+              { key: "d", text: "d. Phòng đăng ký kinh doanh thuộc Sở Kế hoạch và Đầu tư TP.HCM." }
+            ],
+            answer: "d",
+            explanation: "Nộp hồ sơ đăng ký thành lập doanh nghiệp là phòng đăng ký kinh doanh thuộc Sở Kế hoạch và Đầu tư (sau đây gọi chung là Phòng Đăng ký kinh doanh cấp tỉnh)."
+          },
+          {
+            num: 4,
+            q: "Câu 4: Góp vốn là :",
+            options: [
+              { key: "a", text: "A. Là việc cho thuê tài sản" },
+              { key: "b", text: "B. Là việc cho vay tiền" },
+              { key: "c", text: "C. Là việc cho mượn tài sản để kinh doanh" },
+              { key: "d", text: "D. Là việc đưa tài sản vào công ty để trở thành chủ sở hữu hoặc các chủ sở hữu chung của công ty." }
+            ],
+            answer: "d",
+            explanation: "Khoản 18 điều 4 Luật DN 2020.Tài sản góp vốn có thể là tiền Việt Nam, ngoại tệ tự do chuyển đổi, vàng, giá trị quyền sử dụng đất, giá trị quyền sở hữu trí tuệ, công nghệ, bí quyết kỹ thuật, các tài sản khác ghi trong Điều lệ công ty do thành viên góp để tạo thành vốn của công ty."
+          },
+          {
+            num: 5,
+            q: "Câu 5: Phần vốn góp",
+            options: [
+              { key: "a", text: "A. Là số tiền được thỏa thuận đóng góp" },
+              { key: "b", text: "B. Là số vốn được đề xuất" },
+              { key: "c", text: "C. Là tỷ lệ vốn mà chủ sở hữu hoặc chủ sở hữu chung của công ty góp vào vốn điều lệ." },
+              { key: "d", text: "D. Tất cả đều sai" }
+            ],
+            answer: "c",
+            explanation: "Khoản 27 điều 4 Luật DN 2020"
+          },
+          {
+            num: 6,
+            q: "Câu 6: Ngày 08/8/2021, Công ty Hoa Hồng ký hợp đồng lao động không xác định thời hạn với anh Chiến, vị trí: trưởng phòng Quan hệ khách hàng (HĐLĐ). Ngày 11/12/2021, Công ty hẹn anh lên làm việc, yêu cầu sửa đổi phạm vi làm việc và giảm mức lương của anh. Anh Chiến không đồng ý. Trong trường hợp nay, theo Bộ luật Lao động hiện hành:",
+            options: [
+              { key: "a", text: "a. Công ty được quyền chấm dứt HĐLĐ ngay với anh Chiến" },
+              { key: "b", text: "b. Công ty được quyền trừ lương của anh Chiến" },
+              { key: "c", text: "c. Công ty phải tiếp tục thực hiện HĐLĐ đã giao kết" },
+              { key: "d", text: "d. Công ty vẫn được quyền sửa đổi nội dung HĐLĐ" }
+            ],
+            answer: "c",
+            explanation: ""
+          },
+          {
+            num: 7,
+            q: "Câu 7: Trong trường hợp nào sau đây, người sử dụng lao động và người lao động thể tạm hoãn thực hiện hợp đồng lao động (đương nhiên):",
+            options: [
+              { key: "a", text: "a. Tất cả các trường hợp kể trên" },
+              { key: "b", text: "b. Người lao động bị chết" },
+              { key: "c", text: "c. Người lao động bị bệnh tâm thần" },
+              { key: "d", text: "d. Lao động nữ mang thai buộc phải nghỉ ngơi theo chỉ định của bác sĩ" }
+            ],
+            answer: "d",
+            explanation: "Điểm d khoản 1 điều 30 Bộ luật Lao động quy định tạm hoãn hợp đồng lao động đối với nữ mang thai theo quy định tại Điều 138 của Bộ luật này."
+          },
+          {
+            num: 8,
+            q: "Câu 8: Vốn có quyền biểu quyết.",
+            options: [
+              { key: "a", text: "A. Là phần vốn góp hoặc cổ phần, theo đó người sở hữu có quyền biểu quyết về những vấn đề thuộc thẩm quyền quyết định của Hội đồng thành viên hoặc Đại hội đồng cổ đông." },
+              { key: "b", text: "B. Là tổng số tiền của Ban kiểm soát" },
+              { key: "c", text: "C. Là tổng số tiền của Ban giám đốc." },
+              { key: "d", text: "D. Là tổng số tiền của thành viên Hội đồng quản trị" }
+            ],
+            answer: "a",
+            explanation: "Khoản 33 điều 4 Luật DN 2020"
+          },
+          {
+            num: 9,
+            q: "Câu 9: Cổ tức",
+            options: [
+              { key: "a", text: "A. Là khoản lợi nhuận ròng được trả cho mỗi cổ phần bằng tiền mặt hoặc bằng tài sản khác từ nguồn lợi nhuận còn lại của công ty sau khi đã thực hiện nghĩa vụ về tài chính." },
+              { key: "b", text: "B.Là số cổ phiếu của mỗi cổ đông" },
+              { key: "c", text: "C. Là số cổ phiếu tối thiểu" },
+              { key: "d", text: "D. Tất cả đều đúng" }
+            ],
+            answer: "a",
+            explanation: "Khoản 5 điều 4 Luật DN 2020"
+          },
+          {
+            num: 10,
+            q: "Câu 10: Thành viên sáng lập",
+            options: [
+              { key: "a", text: "A. Là người đề xuất ý kiến thành lập công ty TNHH, công ty hợp danh" },
+              { key: "b", text: "B. Là người môi giới thành lập công ty trách nhiệm hữu hạn, công ty hợp danh" },
+              { key: "c", text: "C. Là người góp vốn, tham gia xây dựng, thông qua và ký tên vào bản Điều lệ đầu tiên của công ty trách nhiệm hữu hạn, công ty hợp danh." },
+              { key: "d", text: "D. Là người chịu trách nhiệm về việc thành lập công ty TNHH, công ty hợp danh." }
+            ],
+            answer: "c",
+            explanation: "Khoản 25 điều 4 Luật DN 2020"
+          },
+          {
+            num: 11,
+            q: "Câu 11: Cổ đông",
+            options: [
+              { key: "a", text: "a. Là người được hưởng lợi nhuận của công ty" },
+              { key: "b", text: "b. Là người được hưởng cổ phiếu" },
+              { key: "c", text: "c. Là người sở hữu ít nhất một cổ phần đã phát hành của công ty cổ phần" },
+              { key: "d", text: "d. Là người được hưởng cổ phần ưu đãi." }
+            ],
+            answer: "c",
+            explanation: "Khoản 3 điều 4 Luật DN 2020"
+          },
+          {
+            num: 12,
+            q: "Câu 12: Cổ đông sáng lập",
+            options: [
+              { key: "a", text: "a. Là người đề xuất ý kiến thành lập công ty cổ phần" },
+              { key: "b", text: "b. Là người môi giới thành lập công ty cổ phần" },
+              { key: "c", text: "c. Là người chịu trách nhiệm chính về việc thành lập công ty cổ phần." },
+              { key: "d", text: "d. Là cổ đông tham gia xây dựng, thông qua và ký tên vào bản Điều lệ đầu tiên của công ty cổ phần." }
+            ],
+            answer: "d",
+            explanation: "Khoản 4 điều 4 Luật DN 2020"
+          },
+          {
+            num: 13,
+            q: "Câu 13: Thành viên hợp danh",
+            options: [
+              { key: "a", text: "a. Là thành viên chịu trách nhiệm bằng toàn bộ tài sản của mình về các nghĩa vụ của công ty hợp danh." },
+              { key: "b", text: "b. Là người cho mượn tên để thành lập công ty hợp danh" },
+              { key: "c", text: "c. Là người sẽ thay thế người có tên trong cty hợp danh" },
+              { key: "d", text: "d. Tất cả đều đúng" }
+            ],
+            answer: "a",
+            explanation: "Thành viên hợp danh là cá nhân, chịu trách nhiệm bằng toàn bộ tài sản của mình về các nghĩa vụ của công ty"
+          },
+          {
+            num: 14,
+            q: "Câu 14: Người quản lý doanh nghiệp",
+            options: [
+              { key: "a", text: "a. Là người đầu tiên góp vốn" },
+              { key: "b", text: "b. Là chủ sở hữu, giám đốc doanh nghiệp tư nhân, thành viên hợp danh công ty hợp danh, Chủ tịch Hội đồng thành viên, Chủ tịch công ty, thành viên Hội đồng quản trị, Giám đốc hoặc Tổng giám đốc và các chức danh quản lý khác do Điều lệ công ty quy định." },
+              { key: "c", text: "c. Là người do doanh nghiệp ủy quyền" },
+              { key: "d", text: "d. Là cổ đông" }
+            ],
+            answer: "b",
+            explanation: "Khoản 24 điều 4 Luật DN 2020"
+          },
+          {
+            num: 15,
+            q: "Câu 15: Người đại diện theo uỷ quyền",
+            options: [
+              { key: "a", text: "a. Là pháp nhân" },
+              { key: "b", text: "b. Là người thân của giám đốc doanh nghiệp" },
+              { key: "c", text: "c. Là cá nhân được thành viên, cổ đông là tổ chức của công ty trách nhiệm hữu hạn, công ty cổ phần uỷ quyền bằng văn bản thực hiện các quyền của mình tại công ty theo quy định của Luật Doanh nghiệp" },
+              { key: "d", text: "d. Là người xung phong gánh vác công việc của doanh nghiệp" }
+            ],
+            answer: "c",
+            explanation: "Khoản 1 điều 14 Luật DN 2020"
+          },
+          {
+            num: 16,
+            q: "Câu 16: Trường hợp nào thì một công ty được coi là công ty mẹ của công ty khác?",
+            options: [
+              { key: "a", text: "a. Sở hữu trên 50% vốn điều lệ hoặc tổng số cổ phần phổ thông đã phát hành của công ty đó" },
+              { key: "b", text: "b. Có quyền trực tiếp hoặc gián tiếp bổ nhiệm đa số hoặc tất cả thành viên Hội đồng quản trị, Giám đốc hoặc Tổng giám đốc của công ty đó" },
+              { key: "c", text: "c. Có quyền quyết định việc sửa đổi, bổ sung Điều lệ của công ty đó." },
+              { key: "d", text: "d. Tất cả đều đúng" }
+            ],
+            answer: "d",
+            explanation: "Điều 195 Luật DN 2020"
+          },
+          {
+            num: 17,
+            q: "Câu 17: Tổ chức lại doanh nghiệp",
+            options: [
+              { key: "a", text: "a. Là việc chia, tách, hợp nhất, sáp nhập hoặc chuyển đổi doanh nghiệp." },
+              { key: "b", text: "b. Là phá sản doanh nghiệp" },
+              { key: "c", text: "c. Là giải thể doanh nghiệp" },
+              { key: "d", text: "d. Tất cả đều đúng" }
+            ],
+            answer: "a",
+            explanation: "Khoản 31 điều 4 Luật DN 2020"
+          },
+          {
+            num: 18,
+            q: "Câu 18: Phần vốn góp thuộc sở hữu nhà nước",
+            options: [
+              { key: "a", text: "a. Là giá trị tài sản đóng góp" },
+              { key: "b", text: "b. Là phần vốn góp được đầu tư từ nguồn vốn ngân sách nhà nước và nguồn vốn khác của Nhà nước do một cơ quan nhà nước hoặc tổ chức kinh tế làm đại diện chủ sở hữu." },
+              { key: "c", text: "c. Là lợi nhuận sau doanh thu." },
+              { key: "d", text: "d. Là tiền lãi phát sinh" }
+            ],
+            answer: "b",
+            explanation: ""
+          },
+          {
+            num: 19,
+            q: "Câu 19: Cổ phần sở hữu nhà nước",
+            options: [
+              { key: "a", text: "a. Là khoản tiền góp vốn nói chung" },
+              { key: "b", text: "b. Là cổ tức" },
+              { key: "c", text: "c. Là cổ phần được thanh toán bằng vốn ngân sách nhà nước và nguồn vốn khác của Nhà nước do một cơ quan nhà nước hoặc tổ chức kinh tế làm đại diện chủ sở hữu." },
+              { key: "d", text: "d. Là lợi nhuận" }
+            ],
+            answer: "c",
+            explanation: ""
+          },
+          {
+            num: 20,
+            q: "Câu 20: Quốc tịch của doanh nghiệp",
+            options: [
+              { key: "a", text: "a. Là quốc tịch của chủ tịch Hội đồng thành viên" },
+              { key: "b", text: "b. Là quốc tịch của chủ tịch Chủ tịch Hội đồng quản trị" },
+              { key: "c", text: "c. Là quốc tịch của trưởng ban kiểm soát" },
+              { key: "d", text: "d. Là quốc tịch của nước, vùng lãnh thổ nơi doanh nghiệp thành lập, đăng ký kinh doanh." }
+            ],
+            answer: "d",
+            explanation: "Theo Luật DN 2015"
+          },
+          {
+            num: 21,
+            q: "Câu 21: Địa chỉ thường trú",
+            options: [
+              { key: "a", text: "a. Địa chỉ đăng ký trụ sở chính đối với tổ chức" },
+              { key: "b", text: "b. Địa chỉ đăng ký hộ khẩu thường trú" },
+              { key: "c", text: "c. Địa chỉ nơi làm việc hoặc địa chỉ khác của cá nhân mà người đó đăng ký với doanh nghiệp để làm địa chỉ liên hệ." },
+              { key: "d", text: "d. Cả a, b, c" }
+            ],
+            answer: "d",
+            explanation: "địa chỉ thường trú là nơi công dân sinh sống thường xuyên, ổn định, không có thời hạn tại một chỗ ở nhất định và đã đăng ký thường trú."
+          },
+          {
+            num: 22,
+            q: "Câu 22: Doanh nghiệp nhà nước là doanh nghiệp trong đó Nhà nước sở hữu:",
+            options: [
+              { key: "a", text: "a. Trên 48% vốn điều lệ;" },
+              { key: "b", text: "b. Trên 49% vốn điều lệ" },
+              { key: "c", text: "c. Trên 50% vốn điều lệ." },
+              { key: "d", text: "d. Tất cả đều đúng" }
+            ],
+            answer: "c",
+            explanation: "Khoản 10 Điều 4 Luật Doanh nghiệp 2020: \"Doanh nghiệp nhà nước bao gồm các doanh nghiệp do Nhà nước nằm giữ trên 50% vốn điều lệ, tổng số cổ phần có quyền biểu quyết theo quy định tại Điều 88 của Luật này”."
+          },
+          {
+            num: 23,
+            q: "Câu 23: Việc bảo đảm của Nhà nước đối với doanh nghiệp và chủ sở hữu doanh nghiệp thể hiện ở:",
+            options: [
+              { key: "a", text: "a. Nhà nước công nhận sự tồn tại lâu dài và phát triển của các loại hình doanh nghiệp được quy định trong Luật DN." },
+              { key: "b", text: "b. Bảo đảm sự bình đẳng trước pháp luật của các doanh nghiệp không phân biệt hình thức sở hữu và thành phần kinh tế." },
+              { key: "c", text: "c. Thừa nhận tính sinh lợi hợp pháp của hoạt động kinh doanh." },
+              { key: "d", text: "d. Cả a, b, c" }
+            ],
+            answer: "d",
+            explanation: ""
+          },
+          {
+            num: 24,
+            q: "Câu 24: Các quyền cơ bản, quan trọng nhất của doanh nghiệp",
+            options: [
+              { key: "a", text: "a. Hoạt động liên kết" },
+              { key: "b", text: "b. Hoạt động độc lập" },
+              { key: "c", text: "c. Tự chủ kinh doanh, chủ động lựa chọn ngành nghề, địa bàn, hình thức kinh doanh, đầu tư, chủ động mở rộng quy mô và ngành nghề kinh doanh." },
+              { key: "d", text: "d. Tất cả đều đúng" }
+            ],
+            answer: "c",
+            explanation: "Các doanh nghiệp nói chung có quyền sau đây: Tự do kinh doanh trong những ngành, nghề mà luật không cấm. Tự chủ kinh doanh và lựa chọn hình thức tổ chức kinh doanh; chủ động lựa chọn ngành, nghề, địa bàn, hình thức kinh doanh; chủ động điều chỉnh quy mô và ngành nghề kinh doanh."
+          },
+          {
+            num: 25,
+            q: "Câu 25: Nghĩa vụ của doanh nghiệp",
+            options: [
+              { key: "a", text: "a. Tự chủ quyết định các công việc kinh doanh" },
+              { key: "b", text: "b. Chiếm hữu, sử dụng, định đoạt tài sản của doanh nghiệp" },
+              { key: "c", text: "c. Hoạt động kinh doanh theo đúng ngành, nghề đã ghi trong Giấy chứng nhận đăng ký kinh doanh; bảo đảm điều kiện kinh doanh theo quy định của pháp luật khi kinh doanh ngành, nghề kinh doanh có điều kiện,..." },
+              { key: "d", text: "d. Khiếu nại, tố cáo" }
+            ],
+            answer: "c",
+            explanation: "Lý thuyết về nghĩa vụ của doanh nghiệp"
+          },
+          {
+            num: 26,
+            q: "Câu 26: Các hành vi nào là bị cấm đối với doanh nghiệp",
+            options: [
+              { key: "a", text: "a. Kê khai không trung thực, không chính xác nội dung hồ sơ đăng ký doanh nghiệp và nội dung hồ sơ đăng ký thay đổi nội dung đăng ký doanh nghiệp." },
+              { key: "b", text: "b. Lừa đảo, rửa tiền, tài trợ khủng bố." },
+              { key: "c", text: "c. Kê khai khống vốn điều lệ, không góp đủ số vốn điều lệ như đã đăng ký, cố ý định giá tài sản góp vốn không đúng giá trị" },
+              { key: "d", text: "d. Cả a,b,c đều đúng" }
+            ],
+            answer: "d",
+            explanation: "Khoản 4,5,7 điều 16 Luật DN 2020"
+          },
+          {
+            num: 27,
+            q: "Câu 27: Trường hợp nào sau đây không được quyền thành lập và quản lý doanh nghiệp tại Việt Nam:",
+            options: [
+              { key: "a", text: "a. Người Việt Nam định cư ở nước ngoài" },
+              { key: "b", text: "b. Công dân Việt Nam có đầy đủ năng lực chủ thể" },
+              { key: "c", text: "c. Người đang chấp hành hình phạt tù hoặc đang bị Toà án cấm hành nghề kinh doanh; Các trường hợp khác theo quy định của pháp luật về phá sản." },
+              { key: "d", text: "d. Người nước ngoài" }
+            ],
+            answer: "c",
+            explanation: "Khoản 2 điều 17 Luật DN 2020"
+          },
+          {
+            num: 28,
+            q: "Câu 28: Trường hợp nào được cấp lại giấy chứng nhận đăng ký kinh doanh",
+            options: [
+              { key: "a", text: "a. Khi thay đổi tên, trụ sở chính, chi nhánh, văn phòng đại diện" },
+              { key: "b", text: "b. Thay đổi nội dung chứng nhận đăng ký kinh doanh" },
+              { key: "c", text: "c. Giấy chứng nhận đăng ký kinh doanh bị mất, bị rách, bị cháy hoặc bị tiêu huỷ dưới hình thức khác" },
+              { key: "d", text: "d. cả a, b và c đúng" }
+            ],
+            answer: "c",
+            explanation: "Khoản 3 điều 202 và điều 27 Luật DN 2020"
+          },
+          {
+            num: 29,
+            q: "Câu 29: Điều lệ công ty là",
+            options: [
+              { key: "a", text: "a. Bản cam kết thực hiện kinh doanh theo đúng pháp luật" },
+              { key: "b", text: "b. Bản cam kết với khách hàng" },
+              { key: "c", text: "c. Bản cam kết của tất cả các thành viên về việc thành lập, tổ chức, quản lý và hoạt động của công ty" },
+              { key: "d", text: "d. Bản cam kết giữa các thành viên công ty về việc phân chia lợi nhuận." }
+            ],
+            answer: "c",
+            explanation: "Điều lệ công ty là bản thỏa thuận giữa những người chủ sở hữu công ty với nhau, là sự cam kết, ràng buộc các thành viên trong một luật lệ chung, được soạn thảo căn cứ trên những khuôn mẫu chung của pháp luật, để ấn định các nguyên tắc về cách thức thành lập, quản lý, hoạt động và giải thể của doanh nghiệp."
+          },
+          {
+            num: 30,
+            q: "Câu 30: Chấm dứt tư cách thành viên của doanh nghiệp trong trường hợp nào",
+            options: [
+              { key: "a", text: "a. Thành viên đã chuyển nhượng hết vốn góp của mình cho người khác." },
+              { key: "b", text: "b. Thành viên chết" },
+              { key: "c", text: "c. Khi điều lệ doanh nghiệp quy định" },
+              { key: "d", text: "d. Tất cả đều đúng" }
+            ],
+            answer: "d",
+            explanation: "Điều 185 Luật DN 2020"
+          },
+          {
+            num: 31,
+            q: "Câu 31: Tổ chức, cá nhân nào sau đây không được mua cổ phần của công ty cổ phần, không được góp vốn vào công ty trách nhiệm hữu hạn, công ty hợp danh theo quy định của Luật doanh nghiệp?",
+            options: [
+              { key: "a", text: "a. Cơ quan nhà nước, đơn vị lực lượng vũ trang nhân dân Việt Nam sử dụng tài sản nhà nước góp vốn vào doanh nghiệp để thu lợi riêng cho cơ quan, đơn vị mình" },
+              { key: "b", text: "b. Cán bộ, công chức góp vốn vào Cty TNHH" },
+              { key: "c", text: "c. Cán bộ, công chức mua cổ phần của Cty cổ phần với tư cách là thành viên Hội đồng quản trị; tham gia Công ty hợp danh với tư cách là thành viên hợp danh" },
+              { key: "d", text: "d. Tất cả a, b, c" }
+            ],
+            answer: "d",
+            explanation: "Khoản 3 điều 17 Luật DN 2020"
+          },
+          {
+            num: 32,
+            q: "Câu 32: Bà Duyên ký hợp đồng mua bán 1000 bộ test nhanh Covid-19 cho ông Sự. Hợp đồng mua bán giữa 2 người chấm dứt trong trường hợp nào sau đây?",
+            options: [
+              { key: "a", text: "a. Hợp đồng đã được hoàn thành." },
+              { key: "b", text: "b. Ba Duyên giao 1000 bộ test nhanh cho ông Sự" },
+              { key: "c", text: "c. Ông Sự đặt hàng mua thêm 2000 bộ test nhanh nữa" },
+              { key: "d", text: "d. Bà Duyên không trả tiền cho ông sự" }
+            ],
+            answer: "a",
+            explanation: ""
+          },
+          {
+            num: 33,
+            q: "Câu 33: Điều kiện cấp Giấy chứng nhận đăng ký kinh doanh",
+            options: [
+              { key: "a", text: "a. Ngành, nghề đăng ký kinh doanh không thuộc lĩnh vực cấm kinh doanh" },
+              { key: "b", text: "b. Tên của doanh nghiệp được đặt theo đúng quy định tại của Luật doanh nghiệp; Có trụ sở chính theo quy định tại khoản 1 Điều 35 của Luật doanh nghiệp;" },
+              { key: "c", text: "c. Có hồ sơ đăng ký kinh doanh hợp lệ theo quy định của pháp luật; Nộp đủ lệ phí đăng ký kinh doanh theo quy định của pháp luật." },
+              { key: "d", text: "d. Cả a,b, c" }
+            ],
+            answer: "d",
+            explanation: "Khoản 1 Điều 27 Luật DN 2020"
+          },
+          {
+            num: 34,
+            q: "Câu 34: Thời hạn đăng ký thay đổi một hoặc một số nội dung đã đăng ký trong hồ sơ đăng ký kinh doanh là bao nhiêu ngày?",
+            options: [
+              { key: "a", text: "a. 5 ngày" },
+              { key: "b", text: "b. 10 ngày" },
+              { key: "c", text: "c. 15 ngày" },
+              { key: "d", text: "d. 20 ngày" }
+            ],
+            answer: "b",
+            explanation: "Điều 30 Luật DN 2020, doanh nghiệp chịu trách nhiệm đăng ký thay đổi nội dung Giấy chứng nhận đăng ký doanh nghiệp trong thời hạn 10 ngày kể từ ngày có thay  đổi."
+          },
+          {
+            num: 35,
+            q: "Câu 35: Cơ quan đăng ký kinh doanh phải thông báo nội dung giấy chứng nhận đăng ký kinh doanh đã cấp cho doanh nghiệp đến các cơ quan nào sau đây:",
+            options: [
+              { key: "a", text: "a. Cơ quan thuế, cơ quan thống kê, cơ quan nhà nước có thẩm quyền khác cùng cấp, Uỷ ban nhân dân tỉnh, thành phố trực thuộc trung ương." },
+              { key: "b", text: "b. Cơ quan thuế, cơ quan thống kê, cơ quan nhà nước có thẩm quyền khác cùng cấp, Uỷ ban nhân dân xã, phường, thị trấn." },
+              { key: "c", text: "c. Cơ quan thuế, cơ quan thống kê, cơ quan nhà nước có thẩm quyền khác cùng cấp, Uỷ ban nhân dân huyện, quận, thị xã, thành phố thuộc tỉnh và Uỷ ban nhân dân xã, phường, thị trấn nơi doanh nghiệp đặt trụ sở chính." },
+              { key: "d", text: "d. Tất cả đều đúng" }
+            ],
+            answer: "c",
+            explanation: ""
+          },
+          {
+            num: 36,
+            q: "Câu 36: Thời hạn công bố nội dung đăng ký kinh doanh:",
+            options: [
+              { key: "a", text: "a. 10 ngày" },
+              { key: "b", text: "b. 20 ngày" },
+              { key: "c", text: "c. 30 ngày" },
+              { key: "d", text: "d. 40 ngày" }
+            ],
+            answer: "c",
+            explanation: "Điều 32 Luật DN 2020"
+          },
+          {
+            num: 37,
+            q: "Câu 37: Luật Doanh nhiệp năm 2020 quy định về tên doanh nghiệp như thế nào?",
+            options: [
+              { key: "a", text: "a. Tên DN phải viết được băng tiếng Việt" },
+              { key: "b", text: "b. Là ký hiệu được thỏa thuận." },
+              { key: "c", text: "c. Là việc liệt kê dãy số," },
+              { key: "d", text: "d. Viết tên bằng bất kỳ ngôn ngữ nào" }
+            ],
+            answer: "a",
+            explanation: "Điều 37 Luật DN 2020"
+          },
+          {
+            num: 38,
+            q: "Câu 38: Những điều cấm trong đặt tên doanh nghiệp được quy định như thế nào?",
+            options: [
+              { key: "a", text: "a. Đặt tên trùng hoặc tên gây nhầm lẫn với tên của doanh nghiệp đã đăng ký." },
+              { key: "b", text: "b. Sử dụng tên cơ quan nhà nước, đơn vị lực lượng vũ trang nhân dân mà không được sự đồng ý của cơ quan đó" },
+              { key: "c", text: "c. Sử dụng từ ngữ, ký hiệu vi phạm truyền thống lịch sử, văn hoá, đạo đức và thuần phong mỹ tục của dân tộc." },
+              { key: "d", text: "d. Tất cả đều đúng" }
+            ],
+            answer: "d",
+            explanation: "Điều 38 Luật DN 2020"
+          },
+          {
+            num: 39,
+            q: "Câu 39: Luật doanh nghiệp quy định về tên doanh nghiệp viết bằng tiếng nước ngoài và tên viết tắt của doanh nghiệp như thế nào?",
+            options: [
+              { key: "a", text: "a. Là tên được dịch từ tên bằng tiếng Việt sang tiếng nước ngoài tương ứng." },
+              { key: "b", text: "b. Tên bằng tiếng nước ngoài của doanh nghiệp được in hoặc viết với khổ chữ nhỏ hơn tên bằng tiếng Việt của doanh nghiệp." },
+              { key: "c", text: "c. Tên viết tắt của doanh nghiệp được viết tắt từ tên bằng tiếng Việt hoặc tên viết bằng tiếng nước ngoài." },
+              { key: "d", text: "d. Tất cả a, b, c" }
+            ],
+            answer: "d",
+            explanation: "Điều 39 Luật DN 2020"
+          },
+          {
+            num: 40,
+            q: "Câu 40: Văn phòng đại diện của doanh nghiệp",
+            options: [
+              { key: "a", text: "a. Là đơn vị phụ thuộc, có nhiệm vụ đại diện theo uỷ quyền cho lợi ích của doanh nghiệp và bảo vệ các lợi ích đó" },
+              { key: "b", text: "b. Là chi nhánh của doanh nghiệp" },
+              { key: "c", text: "c. Là nơi sản xuất, kinh doanh của doanh nghiệp" },
+              { key: "d", text: "d. Là địa điểm kinh doanh của doanh nghiệp" }
+            ],
+            answer: "a",
+            explanation: "Khoản 2 điều 44 Luật DN 2020"
+          },
+          {
+            num: 41,
+            q: "Câu 41: Thời hiệu yêu cầu giải quyết tranh chấp lao động tập thể về quyền bằng phương thức Tòa án được quy định như thế nào?",
+            options: [
+              { key: "a", text: "a. Sáu tháng, kể từ ngày xảy ra hành vi mà mỗi bến tranh chấp cho rằng quyền và lợi ích của mình bị vi phạm" },
+              { key: "b", text: "b. Hai năm, kể từ ngày xảy ra hành vi mà mỗi bến tranh chấp cho tăng quyền và lợi ích của mình bị vi phạm" },
+              { key: "c", text: "c. Một năm, kể từ ngày xảy ra hành vi mà mỗi bên tranh chấp cho rằng quyền và lợi ích vi phạm của mình bị vi phạm." },
+              { key: "d", text: "d. Chín tháng, kể từ ngày xảy ra hành vi mà mỗi bên tranh chấp cho rằng quyền và lợi ích của mình bị vi phạm." }
+            ],
+            answer: "c",
+            explanation: ""
+          },
+          {
+            num: 42,
+            q: "Câu 42: Nhận định nào sau đây là đúng?",
+            options: [
+              { key: "a", text: "a. Đại dịch COVID-19 là sự kiện bất khả kháng" },
+              { key: "b", text: "b. A mượn tiền B có sự bảo lãnh của C. Đến hạn, A không trả C phải trả thay cho A" },
+              { key: "c", text: "c. Tiền \"thế chân\" là ký cược." },
+              { key: "d", text: "d. Sự kiện bất khả kháng là sự kiện xảy ra một cách khách quan không thể lường trước được và không thể khắc phục được" }
+            ],
+            answer: "b",
+            explanation: ""
+          },
+          {
+            num: 43,
+            q: "Câu 43: Mức phạt vi phạm phù hợp đối với hợp đồng mua bán hàng hóa giữa thương nhân A và B là:",
+            options: [
+              { key: "a", text: "a.20%" },
+              { key: "b", text: "b.9%" },
+              { key: "c", text: "c.15%" },
+              { key: "d", text: "d.5%" }
+            ],
+            answer: "d",
+            explanation: ""
+          },
+          {
+            num: 44,
+            q: "Câu 44: Hoạt động nào dưới đây thuộc phạm vi điều chỉnh đương nhiên của Luật Thương mại:",
+            options: [
+              { key: "a", text: "a. Công ty A thực hiện việc đầu tư ở Bình Định" },
+              { key: "b", text: "b. Công ty A bán 50 tấn mật rỉ đường cho công ty B ở Hà Nội." },
+              { key: "c", text: "c.Cả 2 đều sai" },
+              { key: "d", text: "d. Cả 2 đều đúng." }
+            ],
+            answer: "b",
+            explanation: ""
+          },
+          {
+            num: 45,
+            q: "Câu 45: Chủ thể kinh doanh có ĐKKD gồm",
+            options: [
+              { key: "a", text: "a. Hộ kinh doanh, cá nhân có ĐKKD" },
+              { key: "b", text: "b. Doanh nghiệp" },
+              { key: "c", text: "c. Hợp tác xã" },
+              { key: "d", text: "d. Tất cả đúng" }
+            ],
+            answer: "d",
+            explanation: ""
+          },
+          {
+            num: 46,
+            q: "Câu 46: Điều kiện để Pháp nhân để trở thành Thương nhân",
+            options: [
+              { key: "a", text: "a. Phải thực hiện hành vi thương mại" },
+              { key: "b", text: "b. Phải thường xuyên báo cáo" },
+              { key: "c", text: "c. Phải được giới thiệu của chủ thể khác;" },
+              { key: "d", text: "d. Tất cả đều sai" }
+            ],
+            answer: "a",
+            explanation: "Pháp nhân phải có hành vi thương mại mới được xem là thương nhân"
+          },
+          {
+            num: 47,
+            q: "Câu 47: Doanh nghiệp có vốn đầu tư trực tiếp từ nước ngoài bao gồm:",
+            options: [
+              { key: "a", text: "a. DN 100% vốn nước ngoài" },
+              { key: "b", text: "b. DN liên doanh" },
+              { key: "c", text: "c. a, b đúng" },
+              { key: "d", text: "d. a, b sai" }
+            ],
+            answer: "c",
+            explanation: "Doanh nghiệp có vốn đầu tư trực tiếp của nước ngoài bao gồm: Doanh nghiệp 100% vốn nước ngoài và Doanh nghiệp có cá nhân có quốc tịch nước ngoài, tổ chức thành lập theo pháp luật nước ngoài đầu tư (góp vốn thành lập, mua vốn góp)."
+          },
+          {
+            num: 48,
+            q: "Câu 48: Sự khác biệt cơ bản giữa các loại hình doanh nghiệp là:",
+            options: [
+              { key: "a", text: "a. Cơ cấu tổ chức, quản lý DN" },
+              { key: "b", text: "b. Khả năng huy động vốn; rủi ro đầu tư" },
+              { key: "c", text: "c. Tính phức tạp của thủ tục và các chi phí thành lập DN" },
+              { key: "d", text: "d. Tất cả đều đúng" }
+            ],
+            answer: "d",
+            explanation: "Về mặt cơ bản, những khác biệt giữa các loại hình doanh nghiệp gồm: uy tín doanh nghiệp, khả năng huy động vốn, rủi ro đầu tư, tính phức tạp của thủ tục thành lập và tổ chức quản lý doanh nghiệp."
+          },
+          {
+            num: 49,
+            q: "Câu 49: Luật doanh nghiệp 2020 có các loại hình công ty.",
+            options: [
+              { key: "a", text: "a. Công ty cổ phần, Cty TNHH 1 hoặc 2 thành viên trở lên, Cty hợp danh" },
+              { key: "b", text: "b. Công ty cổ phần, Cty TNHH 1 thành viên, Cty hợp danh" },
+              { key: "c", text: "c. Công ty cổ phần, Cty TNHH 2 thành viên, Cty hợp danh" },
+              { key: "d", text: "d. Cty hợp danh, nhóm công ty" }
+            ],
+            answer: "a",
+            explanation: "Theo Luật Doanh nghiệp 2020 có hiệu lực từ ngày 01/01/2021, có 05 loại hình doanh nghiệp như sau: Công ty trách nhiệm hữu hạn một thành viên, Công ty trách nhiệm hữu hạn hai thành viên trở lên, Công ty cổ phần, Công ty hợp danh, Doanh nghiệp tư nhân."
+          },
+          {
+            num: 50,
+            q: "Câu 50: Loại hình doanh nghiệp nào có quyền phát hành cổ phiếu",
+            options: [
+              { key: "a", text: "a. Công ty cổ phần" },
+              { key: "b", text: "b. Công ty TNHH" },
+              { key: "c", text: "c. Công ty hợp danh" },
+              { key: "d", text: "d. Doanh nghiệp tư nhân" }
+            ],
+            answer: "a",
+            explanation: "Xem lại lý thuyết Công ty cổ phần"
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG (STATE)
+    // =========================================================================
+    let state = {
+      selectedExamId: null,       // 'de-1', 'de-2', 'de-3', 'de-4'
+      mode: 'practice',           // 'practice' (Ôn thi) hoặc 'exam' (Thi thật)
+      isShuffled: false,          // Đang làm đề đã trộn hay đề gốc
+      shuffleOptions: false,      // Có trộn đáp án A/B/C/D hay không
+      questions: [],              // Mảng câu hỏi của phiên hiện tại (deep-cloned)
+      userAnswers: {},            // { questionIndex: 'a' | 'b' | 'c' | 'd' }
+      flagged: {},                // { questionIndex: true }
+      revealed: {},               // { questionIndex: true } (Dùng cho chế độ Ôn thi khi chọn xong)
+      isSubmitted: false,         // Đã nộp bài kết thúc lượt thi chưa
+      filter: 'all',              // 'all' | 'unanswered' | 'flagged' | 'wrong'
+      timeLeft: 3600,             // 60 phút = 3600 giây
+      timerInterval: null
+    };
+
+    const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+
+    // =========================================================================
+    // 3. KHỞI TẠO & CHUYỂN ĐỔI SÁNG / TỐI (LIGHT / DARK MODE)
+    // =========================================================================
+    function initTheme() {
+      const savedTheme = localStorage.getItem('ueh_lkd_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      updateThemeIcons();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('ueh_lkd_theme', isDark ? 'dark' : 'light');
+      updateThemeIcons();
+    }
+
+    function updateThemeIcons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const sunIcon = document.getElementById('sunIcon');
+      const moonIcon = document.getElementById('moonIcon');
+      if (isDark) {
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+      } else {
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 4. HIỂN THỊ TRANG CHỦ & DANH SÁCH 4 ĐỀ THI
+    // =========================================================================
+    function renderHomeCards() {
+      const grid = document.getElementById('examCardsGrid');
+      grid.innerHTML = EXAM_BANK.map((exam, idx) => {
+        const count = exam.questions.length;
+        return `
+          <div class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md hover:border-[#005F69] dark:hover:border-teal-500 transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 rounded-xl text-xs font-extrabold bg-[#005F69]/10 text-[#005F69] dark:bg-teal-950 dark:text-teal-300">
+                  MÃ ĐỀ 0${idx + 1}
+                </span>
+                <span class="text-xs font-semibold text-[#F26F21] bg-orange-50 dark:bg-orange-950/50 px-2.5 py-1 rounded-lg">
+                  60 phút
+                </span>
+              </div>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-[#005F69] dark:group-hover:text-teal-400 transition">
+                ${exam.title}
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                ${exam.note}
+              </p>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+                <span>Số lượng câu hỏi:</span>
+                <span class="font-bold text-slate-900 dark:text-white">${count} câu trắc nghiệm</span>
+              </div>
+              <button onclick="openModeModal('${exam.id}')" class="w-full py-2.5 px-4 rounded-xl bg-[#005F69] hover:bg-[#00454D] text-white font-semibold text-sm shadow-xs transition active:scale-95 flex items-center justify-center gap-2">
+                <span>Bắt đầu làm bài</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. MODAL CHỌN CHẾ ĐỘ & BẮT ĐẦU PHIÊN LÀM BÀI
+    // =========================================================================
+    function openModeModal(examId) {
+      state.selectedExamId = examId;
+      const exam = EXAM_BANK.find(e => e.id === examId);
+      if (!exam) return;
+
+      document.getElementById('modalExamName').textContent = exam.title;
+      document.getElementById('modalExamMeta').textContent = `${exam.questions.length} câu hỏi • Thời gian đếm ngược: 60:00`;
+      const modal = document.getElementById('modeSelectModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModeModal() {
+      const modal = document.getElementById('modeSelectModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Thuật toán Fisher-Yates xáo trộn mảng chính xác
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Chuẩn bị bộ câu hỏi (giữ nguyên nguyên văn, xử lý nhãn khi trộn đáp án)
+    function buildSessionQuestions(sourceQuestions, shouldShuffleQuestions, shouldShuffleOptions) {
+      let cloned = sourceQuestions.map(item => ({
+        num: item.num,
+        q: item.q,
+        options: item.options.map(opt => ({ ...opt })),
+        answer: item.answer,
+        explanation: item.explanation
+      }));
+
+      if (shouldShuffleQuestions) {
+        cloned = shuffleArray(cloned);
+      }
+
+      if (shouldShuffleOptions) {
+        cloned = cloned.map(item => {
+          const shuffledOpts = shuffleArray(item.options).map((opt, idx) => {
+            // Bỏ tiền tố "a) " hoặc "A. " cũ khi đảo vị trí để hiển thị nhãn mới A/B/C/D gọn gàng, vẫn giữ nguyên văn nội dung phương án
+            const cleanedText = opt.text.replace(/^[a-dA-D][\)\.]\s*/, '');
+            return {
+              key: opt.key, // Giữ key gốc để đối chiếu đáp án đúng tuyệt đối chính xác
+              displayLabel: OPTION_LABELS[idx] || opt.key.toUpperCase(),
+              text: `${OPTION_LABELS[idx] || opt.key.toUpperCase()}. ${cleanedText}`
+            };
+          });
+          return {
+            ...item,
+            options: shuffledOpts
+          };
+        });
+      }
+
+      return cloned;
+    }
+
+    function startExam(mode, options = { shuffleQuestions: false, shuffleOptions: false }) {
+      closeModeModal();
+      closeShuffleModal();
+
+      const exam = EXAM_BANK.find(e => e.id === state.selectedExamId);
+      if (!exam) return;
+
+      state.mode = mode;
+      state.isShuffled = options.shuffleQuestions;
+      state.shuffleOptions = options.shuffleOptions;
+      state.questions = buildSessionQuestions(exam.questions, options.shuffleQuestions, options.shuffleOptions);
+      state.userAnswers = {};
+      state.flagged = {};
+      state.revealed = {};
+      state.isSubmitted = false;
+      state.filter = 'all';
+      state.timeLeft = 60 * 60; // 60 phút = 3600 giây
+
+      setupWorkspaceUI(exam);
+      startTimer();
+      renderAllWorkspace();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setupWorkspaceUI(exam) {
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('examView').classList.remove('hidden');
+
+      // Header controls
+      const examControls = document.getElementById('examHeaderControls');
+      examControls.classList.remove('hidden');
+      examControls.classList.add('flex');
+      document.getElementById('homeBtnHeader').classList.remove('hidden');
+
+      // Badge chế độ
+      const modeBadge = document.getElementById('modeBadge');
+      if (state.mode === 'practice') {
+        modeBadge.textContent = 'Chế độ: Ôn thi (Xem đáp án ngay)';
+        modeBadge.className = 'hidden lg:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 dark:bg-teal-950 text-[#005F69] dark:text-teal-300 border border-teal-200 dark:border-teal-800';
+      } else {
+        modeBadge.textContent = 'Chế độ: Thi thật (60 phút)';
+        modeBadge.className = 'hidden lg:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-orange-50 dark:bg-orange-950 text-[#F26F21] border border-orange-200 dark:border-orange-800';
+      }
+
+      // Tiêu đề đề thi
+      const shuffleTag = state.isShuffled ? ' (Đề đã trộn)' : '';
+      document.getElementById('activeExamTitle').textContent = `${exam.title}${shuffleTag}`;
+      document.getElementById('activeExamSubtitle').textContent =
+        `Tổng số: ${state.questions.length} câu • ${state.mode === 'practice' ? 'Chọn đáp án để xem giải thích ngay lập tức' : 'Hoàn thành bài làm và bấm Nộp bài để xem kết quả'}`;
+
+      // Ẩn banner kết quả & các nút sau nộp bài
+      document.getElementById('resultSummaryBanner').classList.add('hidden');
+      document.getElementById('filterWrongBtn').classList.add('hidden');
+      document.getElementById('shuffleSidebarBtn').classList.add('hidden');
+      document.getElementById('shuffleMobileBtn').classList.add('hidden');
+
+      // Hiện lại nút nộp bài
+      document.getElementById('submitHeaderBtn').classList.remove('hidden');
+      document.getElementById('submitSidebarBtn').classList.remove('hidden');
+      document.getElementById('submitMobileBtn').classList.remove('hidden');
+
+      updateFilterButtonsUI();
+    }
+
+    // =========================================================================
+    // 6. ĐỒNG HỒ ĐẾM NGƯỢC 60 PHÚT
+    // =========================================================================
+    function startTimer() {
+      stopTimer();
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        if (state.isSubmitted) {
+          stopTimer();
+          return;
+        }
+        state.timeLeft--;
+        updateTimerDisplay();
+
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          updateTimerDisplay();
+          stopTimer();
+          finalizeSubmission(true);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(state.timeLeft / 60);
+      const secs = state.timeLeft % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      const timerDisplay = document.getElementById('timerDisplay');
+      const timerBox = document.getElementById('timerBox');
+
+      timerDisplay.textContent = formatted;
+
+      if (state.timeLeft <= 300 && !state.isSubmitted) {
+        timerBox.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/60', 'text-rose-600', 'dark:text-rose-400', 'timer-urgent');
+        timerBox.classList.remove('text-[#005F69]', 'dark:text-teal-300');
+      } else {
+        timerBox.classList.remove('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/60', 'text-rose-600', 'dark:text-rose-400', 'timer-urgent');
+        timerBox.classList.add('text-[#005F69]', 'dark:text-teal-300');
+      }
+    }
+
+    // =========================================================================
+    // 7. RENDER CÂU HỎI & BẢNG ĐIỀU HƯỚNG (NAVIGATOR)
+    // =========================================================================
+    function renderAllWorkspace() {
+      renderQuestionsList();
+      renderPalette();
+      updateProgressCounters();
+    }
+
+    function renderQuestionsList() {
+      const container = document.getElementById('questionsContainer');
+      const total = state.questions.length;
+
+      const htmlParts = [];
+      state.questions.forEach((item, idx) => {
+        const userChoice = state.userAnswers[idx];
+        const isFlagged = !!state.flagged[idx];
+        const showResult = state.isSubmitted || (state.mode === 'practice' && !!state.revealed[idx]);
+        const isCorrect = userChoice === item.answer;
+
+        // Lọc hiển thị
+        if (state.filter === 'unanswered' && userChoice) return;
+        if (state.filter === 'flagged' && !isFlagged) return;
+        if (state.filter === 'wrong' && (!showResult || isCorrect)) return;
+
+        // Xử lý tiêu đề câu hỏi khi đã trộn đề (hiển thị số thứ tự hiện tại + giữ nguyên văn nội dung gốc)
+        const displayIndex = idx + 1;
+        let questionHeaderHtml = '';
+        if (state.isShuffled) {
+          questionHeaderHtml = `
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-lg bg-[#005F69] text-white text-xs font-bold">Câu ${displayIndex}/${total}</span>
+              <span class="text-[11px] text-slate-400 dark:text-slate-500">(Gốc: ${item.q.split(':')[0]})</span>
+            </div>
+            <p class="font-semibold text-slate-900 dark:text-white text-sm sm:text-base leading-relaxed">${escapeHtml(item.q)}</p>
+          `;
+        } else {
+          questionHeaderHtml = `
+            <p class="font-semibold text-slate-900 dark:text-white text-sm sm:text-base leading-relaxed">${escapeHtml(item.q)}</p>
+          `;
+        }
+
+        // Render các phương án trả lời
+        const optionsHtml = item.options.map(opt => {
+          const isSelected = userChoice === opt.key;
+          const isRightAnswer = opt.key === item.answer;
+
+          let btnClasses = 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-[#005F69] dark:hover:border-teal-500 text-slate-800 dark:text-slate-200';
+          let badgeIcon = '';
+
+          if (showResult) {
+            if (isRightAnswer) {
+              btnClasses = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-semibold ring-1 ring-emerald-500';
+              badgeIcon = '<span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-500 text-white shrink-0">✓ Đáp án đúng</span>';
+            } else if (isSelected && !isRightAnswer) {
+              btnClasses = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 font-semibold ring-1 ring-rose-500';
+              badgeIcon = '<span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-md bg-rose-500 text-white shrink-0">✕ Bạn chọn</span>';
+            } else {
+              btnClasses = 'border-slate-200 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/30 text-slate-500 dark:text-slate-400 opacity-75';
+            }
+          } else if (isSelected) {
+            btnClasses = 'border-[#005F69] dark:border-teal-400 bg-[#005F69]/10 dark:bg-teal-950/70 text-[#005F69] dark:text-teal-200 font-semibold ring-1 ring-[#005F69] dark:ring-teal-400';
+          }
+
+          const disabledAttr = showResult ? 'disabled' : '';
+
+          return `
+            <button
+              type="button"
+              ${disabledAttr}
+              onclick="selectOption(${idx}, '${opt.key}')"
+              class="w-full text-left p-3.5 rounded-xl border transition-all flex items-center gap-3 text-sm leading-snug ${btnClasses} ${showResult ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'}"
+            >
+              <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 text-xs font-bold ${
+                showResult && isRightAnswer
+                  ? 'border-emerald-600 bg-emerald-600 text-white'
+                  : showResult && isSelected && !isRightAnswer
+                  ? 'border-rose-600 bg-rose-600 text-white'
+                  : isSelected
+                  ? 'border-[#005F69] bg-[#005F69] text-white dark:border-teal-400 dark:bg-teal-400 dark:text-slate-900'
+                  : 'border-slate-400 dark:border-slate-500 text-slate-500 dark:text-slate-400'
+              }">
+                ${isSelected ? '●' : ''}
+              </span>
+              <span class="flex-1">${escapeHtml(opt.text)}</span>
+              ${badgeIcon}
+            </button>
+          `;
+        }).join('');
+
+        // Khung giải thích khi đã mở đáp án
+        let explanationHtml = '';
+        if (showResult) {
+          const correctOptObj = item.options.find(o => o.key === item.answer);
+          const correctLabelText = correctOptObj ? correctOptObj.text : item.answer.toUpperCase();
+          const statusBanner = !userChoice
+            ? `<span class="text-amber-600 dark:text-amber-400 font-bold">Bạn chưa chọn đáp án.</span> Đáp án đúng: <strong>${escapeHtml(correctLabelText)}</strong>`
+            : isCorrect
+            ? `<span class="text-emerald-600 dark:text-emerald-400 font-bold">Chính xác!</span> Đáp án đúng là <strong>${escapeHtml(correctLabelText)}</strong>`
+            : `<span class="text-rose-600 dark:text-rose-400 font-bold">Chưa chính xác.</span> Đáp án đúng là <strong>${escapeHtml(correctLabelText)}</strong>`;
+
+          explanationHtml = `
+            <div class="mt-4 p-4 rounded-xl bg-amber-50/80 dark:bg-slate-800/90 border border-amber-200 dark:border-slate-700 text-xs sm:text-sm space-y-1.5">
+              <div class="text-slate-800 dark:text-slate-200">${statusBanner}</div>
+              ${
+                item.explanation && item.explanation.trim() !== ''
+                  ? `<div class="text-slate-700 dark:text-slate-300 pt-1 border-t border-amber-200/70 dark:border-slate-700">
+                      <span class="font-bold text-[#005F69] dark:text-teal-400">Giải thích:</span> ${escapeHtml(item.explanation)}
+                    </div>`
+                  : `<div class="text-slate-500 dark:text-slate-400 italic text-xs pt-0.5">
+                      (Câu hỏi này không có phần ghi chú giải thích thêm trong tài liệu gốc)
+                    </div>`
+              }
+            </div>
+          `;
+        }
+
+        htmlParts.push(`
+          <article id="question-card-${idx}" class="bg-white dark:bg-slate-900 rounded-2xl border ${
+            showResult
+              ? isCorrect
+                ? 'border-emerald-300 dark:border-emerald-800'
+                : 'border-rose-300 dark:border-rose-800'
+              : 'border-slate-200 dark:border-slate-800'
+          } p-5 shadow-xs transition">
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div class="flex-1">${questionHeaderHtml}</div>
+              <button
+                type="button"
+                onclick="toggleFlag(${idx})"
+                title="Gắn cờ xem lại câu này"
+                class="p-2 rounded-xl border transition shrink-0 ${
+                  isFlagged
+                    ? 'bg-orange-50 dark:bg-orange-950/60 border-[#F26F21] text-[#F26F21]'
+                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 hover:text-[#F26F21]'
+                }"
+              >
+                <svg class="w-4 h-4" fill="${isFlagged ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="space-y-2.5">
+              ${optionsHtml}
+            </div>
+
+            ${explanationHtml}
+          </article>
+        `);
+      });
+
+      if (htmlParts.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
+            <p class="font-bold text-slate-700 dark:text-slate-200">Không có câu hỏi nào khớp với bộ lọc hiện tại.</p>
+            <button onclick="setQuestionFilter('all')" class="text-xs font-semibold text-[#005F69] dark:text-teal-400 underline">
+              Hiển thị lại tất cả câu hỏi
+            </button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = htmlParts.join('');
+      }
+    }
+
+    function renderPalette() {
+      const desktopGrid = document.getElementById('paletteGridDesktop');
+      const mobileGrid = document.getElementById('paletteGridMobile');
+
+      const buttonsHtml = state.questions.map((item, idx) => {
+        const userChoice = state.userAnswers[idx];
+        const isFlagged = !!state.flagged[idx];
+        const showResult = state.isSubmitted || (state.mode === 'practice' && !!state.revealed[idx]);
+        const isCorrect = userChoice === item.answer;
+
+        let colorClass = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#005F69]';
+        if (showResult) {
+          if (isCorrect) {
+            colorClass = 'bg-emerald-500 text-white border-emerald-600 font-bold';
+          } else {
+            colorClass = 'bg-rose-500 text-white border-rose-600 font-bold';
+          }
+        } else if (userChoice) {
+          colorClass = 'bg-[#005F69] text-white border-[#005F69] font-bold';
+        }
+
+        const flagRing = isFlagged ? 'ring-2 ring-[#F26F21] ring-offset-1 dark:ring-offset-slate-900' : '';
+
+        return `
+          <button
+            type="button"
+            onclick="scrollToQuestion(${idx})"
+            class="h-9 rounded-xl border text-xs transition flex items-center justify-center relative ${colorClass} ${flagRing}"
+          >
+            ${idx + 1}
+            ${isFlagged ? '<span class="w-1.5 h-1.5 rounded-full bg-[#F26F21] absolute top-1 right-1"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      desktopGrid.innerHTML = buttonsHtml;
+      mobileGrid.innerHTML = buttonsHtml;
+    }
+
+    function updateProgressCounters() {
+      const answeredCount = Object.keys(state.userAnswers).length;
+      const total = state.questions.length;
+      document.getElementById('progressTextDesktop').textContent = `${answeredCount}/${total} câu`;
+      document.getElementById('progressTextMobile').textContent = `Đã làm: ${answeredCount}/${total} câu`;
+    }
+
+    // =========================================================================
+    // 8. TƯƠNG TÁC LÀM BÀI: CHỌN ĐÁP ÁN, GẮN CỜ, LỌC, NỘP BÀI
+    // =========================================================================
+    function selectOption(qIndex, optionKey) {
+      if (state.isSubmitted) return;
+      if (state.mode === 'practice' && state.revealed[qIndex]) return;
+
+      state.userAnswers[qIndex] = optionKey;
+
+      // Chế độ Ôn thi: Mở ngay đáp án & giải thích sau khi chọn
+      if (state.mode === 'practice') {
+        state.revealed[qIndex] = true;
+      }
+
+      renderAllWorkspace();
+    }
+
+    function toggleFlag(qIndex) {
+      if (state.flagged[qIndex]) {
+        delete state.flagged[qIndex];
+      } else {
+        state.flagged[qIndex] = true;
+      }
+      renderAllWorkspace();
+    }
+
+    function setQuestionFilter(filterType) {
+      state.filter = filterType;
+      updateFilterButtonsUI();
+      renderQuestionsList();
+    }
+
+    function updateFilterButtonsUI() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-filter') === state.filter;
+        if (isCurrent) {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-xl bg-[#005F69] text-white transition';
+          if (btn.id === 'filterWrongBtn' && !state.isSubmitted && state.mode !== 'practice') {
+            btn.classList.add('hidden');
+          }
+        } else {
+          const isHidden = btn.classList.contains('hidden');
+          btn.className = 'filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+          if (isHidden) btn.classList.add('hidden');
+        }
+      });
+    }
+
+    function scrollToQuestion(idx) {
+      toggleMobileDrawer(false);
+      // Nếu câu hỏi đang bị ẩn bởi filter thì chuyển filter về 'all'
+      const targetEl = document.getElementById(`question-card-${idx}`);
+      if (!targetEl) {
+        setQuestionFilter('all');
+      }
+      setTimeout(() => {
+        const el = document.getElementById(`question-card-${idx}`);
+        if (el) {
+          const yOffset = -84;
+          const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+      }, 30);
+    }
+
+    function toggleMobileDrawer(open) {
+      const overlay = document.getElementById('mobileDrawerOverlay');
+      if (open) {
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    // Xử lý bấm nút Nộp bài
+    function handleFinishAttempt() {
+      if (state.isSubmitted) return;
+
+      const total = state.questions.length;
+      const answeredCount = Object.keys(state.userAnswers).length;
+      const unanswered = total - answeredCount;
+
+      if (unanswered > 0) {
+        showCustomConfirm(
+          'Xác nhận nộp bài',
+          `Bạn đã làm ${answeredCount}/${total} câu (còn ${unanswered} câu chưa chọn đáp án). Bạn có chắc chắn muốn nộp bài và chấm điểm ngay bây giờ không?`,
+          () => finalizeSubmission(false)
+        );
+      } else {
+        showCustomConfirm(
+          'Hoàn thành bài làm',
+          `Bạn đã hoàn thành đủ ${total}/${total} câu hỏi. Xác nhận nộp bài để xem điểm số và đáp án chi tiết?`,
+          () => finalizeSubmission(false)
+        );
+      }
+    }
+
+    // Chấm điểm và khóa bài thi
+    function finalizeSubmission(isAutoTimeout) {
+      stopTimer();
+      state.isSubmitted = true;
+      state.filter = 'all';
+
+      const total = state.questions.length;
+      let correctCount = 0;
+
+      state.questions.forEach((item, idx) => {
+        if (state.userAnswers[idx] === item.answer) {
+          correctCount++;
+        }
+      });
+
+      const wrongCount = total - correctCount;
+      const scoreTen = ((correctCount / total) * 10).toFixed(2);
+
+      const exam = EXAM_BANK.find(e => e.id === state.selectedExamId);
+      const shuffleTag = state.isShuffled ? ' (Đề đã trộn)' : '';
+
+      document.getElementById('resultExamTitle').textContent = `${exam ? exam.title : ''}${shuffleTag}`;
+      document.getElementById('resultSubText').textContent = isAutoTimeout
+        ? 'Đã hết thời gian 60 phút! Hệ thống tự động thu bài và chấm điểm.'
+        : `Chế độ ${state.mode === 'practice' ? 'Ôn thi' : 'Thi thật'} • Hoàn thành lúc ${new Date().toLocaleTimeString('vi-VN')}`;
+
+      document.getElementById('scoreTenDisplay').textContent = scoreTen;
+      document.getElementById('correctCountDisplay').textContent = `${correctCount}/${total}`;
+      document.getElementById('wrongCountDisplay').textContent = wrongCount;
+
+      // Hiển thị banner kết quả & các nút Trộn đề vừa làm xong
+      document.getElementById('resultSummaryBanner').classList.remove('hidden');
+      document.getElementById('filterWrongBtn').classList.remove('hidden');
+      document.getElementById('shuffleSidebarBtn').classList.remove('hidden');
+      document.getElementById('shuffleMobileBtn').classList.remove('hidden');
+
+      // Ẩn nút Nộp bài
+      document.getElementById('submitHeaderBtn').classList.add('hidden');
+      document.getElementById('submitSidebarBtn').classList.add('hidden');
+      document.getElementById('submitMobileBtn').classList.add('hidden');
+
+      updateTimerDisplay();
+      updateFilterButtonsUI();
+      renderAllWorkspace();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 9. CHỨC NĂNG TRỘN ĐỀ VỪA LÀM XONG (CHỈ TRỘN CÁC CÂU TRONG ĐỀ VỪA LÀM)
+    // =========================================================================
+    function openShuffleModal() {
+      const exam = EXAM_BANK.find(e => e.id === state.selectedExamId);
+      if (!exam) return;
+      document.getElementById('shuffleModalDesc').textContent =
+        `Hệ thống sẽ lấy chính xác ${exam.questions.length} câu hỏi của "${exam.title}", xáo trộn ngẫu nhiên thứ tự câu và đếm ngược lại từ 60:00.`;
+      const modal = document.getElementById('shuffleModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeShuffleModal() {
+      const modal = document.getElementById('shuffleModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeShuffleAttempt(targetMode) {
+      const shouldShuffleOpts = document.getElementById('shuffleOptionsCheckbox').checked;
+      startExam(targetMode, {
+        shuffleQuestions: true,
+        shuffleOptions: shouldShuffleOpts
+      });
+    }
+
+    function retryCurrentExamSameOrder() {
+      startExam(state.mode, {
+        shuffleQuestions: false,
+        shuffleOptions: false
+      });
+    }
+
+    // =========================================================================
+    // 10. ĐIỀU HƯỚNG TRANG CHỦ & HỘP THOẠI XÁC NHẬN TÙY CHỈNH
+    // =========================================================================
+    function confirmReturnHome() {
+      const isExamActive = !document.getElementById('examView').classList.contains('hidden');
+      if (!isExamActive) return;
+
+      if (!state.isSubmitted) {
+        showCustomConfirm(
+          'Quay về trang chủ?',
+          'Bài làm hiện tại của bạn chưa được nộp và sẽ không được lưu lại. Bạn có chắc muốn thoát ra trang chọn đề?',
+          returnHomeDirect
+        );
+      } else {
+        returnHomeDirect();
+      }
+    }
+
+    function returnHomeDirect() {
+      stopTimer();
+      document.getElementById('examView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+
+      const examControls = document.getElementById('examHeaderControls');
+      examControls.classList.add('hidden');
+      examControls.classList.remove('flex');
+      document.getElementById('homeBtnHeader').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showCustomConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('customConfirmModal');
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+
+      const cancelBtn = document.getElementById('confirmModalCancelBtn');
+      const okBtn = document.getElementById('confirmModalOkBtn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Khởi chạy ứng dụng khi tải trang
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      renderHomeCards();
+    });
+  </script>
+</body>
+</html>
