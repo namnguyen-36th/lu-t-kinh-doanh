@@ -3594,5 +3594,38 @@
   
   gtag('config', 'G-JK8TJELC3');
 </script>
+<script>
+(async function logVisitor() {
+  const FIREBASE_DB_URL = "https://ten-project-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+  try {
+    // 1. Lấy IP, thành phố, nhà mạng (dùng ipwho.is vì miễn phí, không giới hạn gắt)
+    const ipRes = await fetch("https://ipwho.is/");
+    const geo = await ipRes.json();
+
+    // 2. Gom thông tin log
+    const logData = {
+      timestamp: new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }),
+      unix_time: Date.now(),
+      page: window.location.pathname,
+      referrer: document.referrer || "Truy cập trực tiếp",
+      ip: geo.ip || "Unknown",
+      city: geo.city || "Unknown",
+      isp: geo.connection?.isp || "Unknown",
+      device: navigator.userAgent,
+      screen: `${window.screen.width}x${window.screen.height}`
+    };
+
+    // 3. Gửi POST lên Firebase (tự động tạo ID ngẫu nhiên theo thời gian)
+    await fetch(`${https://logfile-3195d-default-rtdb.asia-southeast1.firebasedatabase.app/}/access_logs.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(logData)
+    });
+  } catch (err) {
+    // Im lặng bỏ qua nếu trình duyệt chặn request
+  }
+})();
+</script>
 </body>
 </html>
